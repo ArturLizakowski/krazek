@@ -75,6 +75,14 @@
 - Podział kodu na ekrany; dane demo ładowane dopiero w trybie demo (główny plik JS 482 kB → bez ostrzeżeń buildu).
 - Testy: Vitest 68 + Worker 34 ✅, Playwright 90 ✅ (2 pominięte celowo).
 
+## Etap 9 — wdrożenie: przygotowane, czeka na Twoją decyzję ⏸
+
+- `DEPLOY.md`: uruchomienie lokalne (demo i z backendem), test na iPhonie przez tunel HTTPS, kroki wdrożenia Workera i Pages, CORS, weryfikacja manifestu i service workera, import kolekcji, rozwiązywanie problemów.
+- `public/_headers` (nagłówki bezpieczeństwa, `Permissions-Policy: camera=(self)`, cache dla `sw.js` i zasobów), `.env.example`, skrypty `pages:deploy` i `api:deploy`.
+- `wrangler deploy --dry-run` przechodzi; samo wdrożenie wymaga Twojego logowania do Cloudflare oraz kluczy Discogs i Anthropic.
+- Środowisko budowania nie ma dostępu do api.discogs.com ani api.anthropic.com — integracja jest pokryta testami na realistycznych odpowiedziach; prawdziwe klucze sprawdzimy przy wdrożeniu.
+
 ## Do zrobienia
 
-- [ ] Etap 9 — wdrożenie (po Twojej decyzji; najpierw uruchomienie lokalne)
+- [ ] Etap 9 — wdrożenie na Cloudflare (logowanie + klucze) i test na fizycznym iPhonie
+- [ ] Testy e2e w WebKit lokalnie (`npx playwright install webkit`)

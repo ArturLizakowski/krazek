@@ -14,7 +14,8 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run e2e",
     "icons": "sh scripts/generate-icons.sh",
     "api:dev": "npm run dev -w api",
-    "api:deploy": "npm run deploy -w api"
+    "api:deploy": "npm run deploy -w api",
+    "pages:deploy": "npm run build && wrangler pages deploy dist --project-name krazek"
   },
   "dependencies": {
     "barcode-detector": "^3.2.5",
