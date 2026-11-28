@@ -9,9 +9,16 @@
 - i18n PL/EN z kontrolą kluczy, motyw jasny/ciemny/systemowy, toasty, baner offline.
 - Testy: Vitest 19 ✅ (kody kreskowe, i18n, repozytorium), Playwright 8 ✅ (chromium + mobile-chromium). WebKit — patrz DECISIONS.md.
 
+## Etap 2 — warstwa API + mocki ✅ (2026-11-28)
+
+- Kontrakt `shared/apiTypes.ts` (wspólny z backendem), pomocnicze funkcje kodów kreskowych w `shared/barcode.ts`.
+- `HttpApiClient`: nagłówek `X-Device-Id`, timeouty (20 s, /identify 60 s), przerwanie żądania, mapowanie błędów (`rate_limited` z `retryAfter`, offline, sieć, 404…), tłumaczenie błędów na komunikaty.
+- `MockApiClient` (tryb demo): 15 prawdziwych wydań z Discogs (z Twojej kolekcji), generowane okładki, syntetyczne ceny w wybranej walucie, wyszukiwanie po kodzie (z wariantami UPC/EAN), wykonawcy, tytule, nr. kat., rozpoznawanie okładki.
+- Wybór klienta: adres z Ustawień → `VITE_API_URL` → tryb demo. Sekcja „Połączenie z serwerem” z testem połączenia.
+- Testy: Vitest 37 ✅, Playwright 14 ✅ (chromium + mobile-chromium).
+
 ## Do zrobienia
 
-- [ ] Etap 2 — warstwa API + mocki
 - [ ] Etap 3 — backend Worker
 - [ ] Etap 4 — skaner kodów
 - [ ] Etap 5 — zdjęcie okładki + ręczne wyszukiwanie

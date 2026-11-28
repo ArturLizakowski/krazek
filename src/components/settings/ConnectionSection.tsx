@@ -1,0 +1,95 @@
+import { useState, type FormEvent } from 'react'
+import { describeApiError } from '../../api'
+import { useApi } from '../../state/api'
+import { useT } from '../../state/i18n'
+import { useSettings } from '../../state/settings'
+
+function isValidUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+export function ConnectionSection() {
+  const { t } = useT()
+  const api = useApi()
+  const { settings, update } = useSettings()
+  const [draft, setDraft] = useState(settings.apiUrl)
+  const [invalid, setInvalid] = useState(false)
+  const [test, setTest] = useState<{ state: 'idle' | 'running' } | { state: 'ok' | 'fail'; message: string }>({
+    state: 'idle',
+  })
+
+  const save = (event: FormEvent) => {
+    event.preventDefault()
+    const value = draft.trim()
+    if (value && !isValidUrl(value)) {
+      setInvalid(true)
+      return
+    }
+    setInvalid(false)
+    setTest({ state: 'idle' })
+    void update('apiUrl', value)
+  }
+
+  const runTest = async () => {
+    setTest({ state: 'running' })
+    try {
+      const health = await api.health()
+      setTest({ state: 'ok', message: t('settings.test.ok', { version: health.version }) })
+    } catch (error) {
+      setTest({ state: 'fail', message: t('settings.test.fail', { message: describeApiError(t, error) }) })
+    }
+  }
+
+  return (
+    <section className="card space-y-4 p-4" aria-labelledby="settings-connection">
+      <h2 id="settings-connection" className="font-semibold">
+        {t('settings.connection')}
+      </h2>
+      <p className="text-sm text-muted" data-testid="api-mode">
+        {api.mode === 'mock' ? t('settings.mode.mock') : t('settings.mode.live', { url: api.baseUrl })}
+      </p>
+      <form onSubmit={save} className="space-y-2" noValidate>
+        <label htmlFor="api-url" className="field-label">
+          {t('settings.apiUrl')}
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="api-url"
+            className="input"
+            type="url"
+            inputMode="url"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="https://krazek-api.example.workers.dev"
+            value={draft}
+            aria-invalid={invalid}
+            aria-describedby="api-url-hint"
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <button type="submit" className="btn-secondary shrink-0">
+            {t('common.save')}
+          </button>
+        </div>
+        <p id="api-url-hint" className={`text-sm ${invalid ? 'text-danger' : 'text-muted'}`}>
+          {invalid ? t('settings.apiUrl.invalid') : t('settings.apiUrl.hint')}
+        </p>
+      </form>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-secondary" onClick={() => void runTest()} disabled={test.state === 'running'}>
+          {t('settings.test')}
+        </button>
+        {(test.state === 'ok' || test.state === 'fail') && (
+          <p role="status" className={`text-sm ${test.state === 'ok' ? 'text-success' : 'text-danger'}`}>
+            {test.message}
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}

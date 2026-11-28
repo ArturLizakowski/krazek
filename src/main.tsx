@@ -6,6 +6,7 @@ import { ErrorState, Spinner } from './components/StateViews'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { detectLanguage } from './i18n/translate'
 import './index.css'
+import { ApiProvider } from './state/api'
 import { I18nProvider, SettingsI18nProvider, useT } from './state/i18n'
 import { SettingsProvider, useSettings } from './state/settings'
 import { useApplyTheme } from './state/theme'
@@ -50,10 +51,12 @@ createRoot(document.getElementById('root')!).render(
         <SettingsProvider fallback={<Splash />} renderError={() => <DatabaseError />}>
           <SettingsI18nProvider>
             <ThemeController>
-              <ToastProvider>
-                <App />
-                <UpdatePrompt />
-              </ToastProvider>
+              <ApiProvider>
+                <ToastProvider>
+                  <App />
+                  <UpdatePrompt />
+                </ToastProvider>
+              </ApiProvider>
             </ThemeController>
           </SettingsI18nProvider>
         </SettingsProvider>

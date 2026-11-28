@@ -1,4 +1,5 @@
 import { ScreenHeader } from '../components/ScreenHeader'
+import { ConnectionSection } from '../components/settings/ConnectionSection'
 import type { LanguageSetting, ThemeSetting } from '../db/settings'
 import { useT } from '../state/i18n'
 import { useSettings } from '../state/settings'
@@ -37,6 +38,7 @@ export function SettingsPage() {
             </select>
           </label>
         </section>
+        <ConnectionSection />
       </div>
     </>
   )

@@ -24,7 +24,8 @@
     "unicorn/consistent-function-scoping": "off",
     "import/no-named-as-default": "off",
     "react/exhaustive-effect-dependencies": "off",
-    "jsx-a11y/prefer-tag-over-role": "off"
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "eslint/no-underscore-dangle": "off"
   },
   "ignorePatterns": [
     "dist",
