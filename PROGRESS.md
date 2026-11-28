@@ -17,9 +17,19 @@
 - Wybór klienta: adres z Ustawień → `VITE_API_URL` → tryb demo. Sekcja „Połączenie z serwerem” z testem połączenia.
 - Testy: Vitest 37 ✅, Playwright 14 ✅ (chromium + mobile-chromium).
 
+## Etap 3 — backend (Cloudflare Worker) ✅ (2026-11-28)
+
+- `api/` (npm workspace): `GET /health`, `GET /search`, `GET /release/:id`, `POST /identify`; działa z prefiksem `/api` i bez.
+- Discogs: token w nagłówku, wymagany `User-Agent`, timeout 10 s, ponowienie wyszukiwania po kodzie z drugim zapisem UPC/EAN, normalizacja odpowiedzi do wspólnego kontraktu.
+- `/identify`: multipart (JPEG/PNG/WebP ≤ 4 MB) → Claude vision (wymuszone narzędzie `report_release` → `{artist, title, confidence, visibleText}`) → dopasowanie w Discogs (dokładne → fraza → odczytany tekst), maks. 5 kandydatów; 422 gdy nic nie odczytano.
+- Cache: pamięć izolatu + KV (jeśli podpięte) albo Cache API; wyszukiwanie i wydania 6 h.
+- Limity: 60/min na urządzenie, 6/min dla `/identify`, 300/min na IP (binding Rate Limiting; w testach limiter w pamięci).
+- CORS tylko dla `ALLOWED_ORIGINS` (także wzorce `https://*.domena`), obce originy → 403.
+- Sekrety tylko w `wrangler secret` / `.dev.vars` (szablon `.dev.vars.example`).
+- Testy Worker: 34 ✅; `wrangler deploy --dry-run` ✅; lokalny `wrangler dev` odpowiada poprawnie (health, 503 bez tokenu, 403 dla obcego originu).
+
 ## Do zrobienia
 
-- [ ] Etap 3 — backend Worker
 - [ ] Etap 4 — skaner kodów
 - [ ] Etap 5 — zdjęcie okładki + ręczne wyszukiwanie
 - [ ] Etap 6 — szczegóły wydania + dodawanie

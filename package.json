@@ -8,11 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint --deny-warnings src shared e2e api/src api/test",
     "preview": "vite preview",
-    "typecheck": "tsc -b",
-    "test": "vitest run",
+    "typecheck": "tsc -b && npm run typecheck -w api",
+    "test": "vitest run && npm test -w api",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run e2e",
-    "icons": "sh scripts/generate-icons.sh"
+    "icons": "sh scripts/generate-icons.sh",
+    "api:dev": "npm run dev -w api",
+    "api:deploy": "npm run deploy -w api"
   },
   "dependencies": {
     "barcode-detector": "^3.2.5",
@@ -42,5 +44,8 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "workbox-window": "^7.4.1"
-  }
+  },
+  "workspaces": [
+    "api"
+  ]
 }

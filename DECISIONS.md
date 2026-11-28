@@ -25,6 +25,17 @@ Format: data · decyzja · powód.
 - **2026-11-28 · Kontrakt API w `shared/apiTypes.ts`,** importowany przez frontend i Worker — jedna definicja typów żądań i odpowiedzi.
 - **2026-11-28 · Model danych:** `releases` (cache metadanych Discogs) + `collection` (egzemplarze) + `wishlist` + `settings`. Rekord częściowy (bez `fetchedAt`) nigdy nie nadpisuje pełnego. Wydanie bez odwołań jest usuwane.
 
+## Backend
+
+- **2026-11-28 · Worker jako osobny pakiet `api/` w npm workspaces.** Jedno `npm install` w katalogu głównym instaluje frontend i backend; wspólne typy z `shared/`.
+- **2026-11-28 · Endpointy bez prefiksu, ale `/api/...` też działa.** Worker może stać na własnej domenie (`krazek-api.<konto>.workers.dev`) albo pod `/api` domeny frontendu.
+- **2026-11-28 · Model Claude konfigurowalny (`CLAUDE_MODEL`, domyślnie `claude-haiku-4-5`).** Najtańszy aktualny model z obsługą obrazów wystarcza do odczytania okładki; nazwa modelu nie jest wpisana w kod na sztywno. Odpowiedź wymuszona narzędziem (`tool_choice`) — zawsze poprawny JSON.
+- **2026-11-28 · Cache: pamięć + KV albo Cache API.** Dokumentacja Cloudflare podaje, że Cache API nie działa na `*.workers.dev`; dlatego opcjonalny KV (`CACHE_KV`) — darmowy limit zapisów KV wystarczy dla jednej osoby.
+- **2026-11-28 · Limity przez binding Rate Limiting** (okna 10/60 s to ograniczenie Cloudflare). Klucz: `X-Device-Id` (UUID z aplikacji) lub IP; dodatkowo limit na IP, bo identyfikator urządzenia można podmienić.
+- **2026-11-28 · CORS:** żądanie z nieznanym `Origin` → 403 (nie tylko brak nagłówków CORS). Żądania bez `Origin` (curl) przechodzą, ale podlegają limitom.
+- **2026-11-28 · Waluta cen:** lista walut `curr_abbr` Discogs (EUR, USD, GBP, CAD, AUD, JPY, CHF, MXN, BRL, NZD, SEK, ZAR) — PLN nie jest obsługiwany przez Discogs, domyślnie EUR.
+- **2026-11-28 · `npm audit`: 4 ostrzeżenia „moderate” w `glob`/`minimatch` (zależność `workbox-build` używana tylko przy buildzie).** Proponowana naprawa to downgrade `vite-plugin-pwa` do 1.x — nie stosuję, bo nie dotyczy kodu w przeglądarce ani Workera.
+
 ## Testy i środowisko
 
 - **2026-11-28 · WebKit w Playwright niedostępny w środowisku budowania.** Pobranie przeglądarki WebKit blokuje allowlista sieci (`playwright.download.prss.microsoft.com`, `cdn.playwright.dev`). Projekt `webkit` jest skonfigurowany i uruchomisz go lokalnie po `npx playwright install webkit`. Zastępczo testy biegną też w projekcie `mobile-chromium` (viewport telefonu, dotyk). Ostateczna weryfikacja Safari: test na fizycznym iPhonie.

@@ -1,8 +1,22 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices, webkit } from '@playwright/test'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const fakeVideo = fileURLToPath(new URL('./e2e/.fixtures/barcode.y4m', import.meta.url))
 const PORT = 4173
+
+/** WebKit is optional locally (`npx playwright install webkit`); CI should always have it. */
+function hasWebKit(): boolean {
+  try {
+    return existsSync(webkit.executablePath())
+  } catch {
+    return false
+  }
+}
+const webkitAvailable = hasWebKit()
+if (!webkitAvailable) {
+  console.warn('[playwright] WebKit is not installed – skipping the webkit project. Run: npx playwright install webkit')
+}
 
 /**
  * E2E tests run against the production build (vite preview) in mock-API mode.
@@ -54,10 +68,14 @@ export default defineConfig({
         },
       },
     },
-    {
-      name: 'webkit',
-      use: { ...devices['iPhone 15'] },
-    },
+    ...(webkitAvailable
+      ? [
+          {
+            name: 'webkit',
+            use: { ...devices['iPhone 15'] },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
