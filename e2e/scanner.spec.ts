@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test, waitForServiceWorker } from './fixtures'
 
 test.describe('barcode scanner', () => {
   test('reads an EAN-13 from the (fake) camera and opens the release', async ({ page, browserName }) => {
@@ -55,6 +55,7 @@ test.describe('barcode scanner', () => {
 
   test('shows the offline state when there is no network', async ({ page, context }) => {
     await page.goto('/scan')
+    await waitForServiceWorker(page)
     await context.setOffline(true)
     await expect(page.getByTestId('offline-banner')).toBeVisible()
     await page.getByRole('button', { name: 'Wpisz kod ręcznie' }).click()

@@ -1,6 +1,6 @@
 import type { ApiClient } from './client'
 import { HttpApiClient, normalizeBaseUrl } from './http'
-import { MockApiClient } from './mock/mockClient'
+import { LazyMockApiClient } from './lazyMock'
 
 export * from './client'
 
@@ -13,7 +13,7 @@ export function resolveApiBaseUrl(override: string, envUrl: string | undefined =
 export function createApiClient(baseUrl: string, deviceId: string): ApiClient {
   if (!baseUrl) {
     const latency = Number(import.meta.env.VITE_MOCK_LATENCY_MS ?? 450)
-    return new MockApiClient({ latencyMs: Number.isFinite(latency) ? latency : 450 })
+    return new LazyMockApiClient(Number.isFinite(latency) ? latency : 450)
   }
   return new HttpApiClient({ baseUrl, deviceId })
 }

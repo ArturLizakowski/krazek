@@ -65,7 +65,16 @@
 - Na iOS zapis plików przez arkusz udostępniania („Zachowaj w Plikach”), gdzie indziej zwykłe pobranie.
 - Testy: Vitest 68 + Worker 34 ✅, Playwright 68 ✅.
 
+## Etap 8 — onboarding, ustawienia, PL/EN, tryb ciemny, dostępność, offline ✅ (2026-11-28)
+
+- Wprowadzenie (3 kroki) przy pierwszym starcie z ikony; pomijanie, ponowne uruchomienie z Ustawień, skrót do importu CSV i instrukcji instalacji.
+- Ekran „Dodaj do ekranu początkowego”: kroki dla iPhone'a (Udostępnij → Do ekranu początkowego → Dodaj), przycisk instalacji w Chrome/Edge/Android, informacja gdy zainstalowana; baner w kolekcji na iOS (można ukryć na stałe).
+- Ustawienia: język, motyw, waluty, dane, instalacja, połączenie, polityka prywatności (PL/EN), atrybucja Discogs, wersja.
+- Dostępność: testy axe (WCAG 2.1 AA) na 9 ekranach w trybie jasnym i ciemnym — 0 poważnych naruszeń; pola dotyku ≥ 44 px; tekst skaluje się (Dynamic Type na iOS); fokus przenoszony na nowy ekran; `prefers-reduced-motion`.
+- Offline: zainstalowana aplikacja otwiera się bez sieci (precache wszystkich ekranów i skanera), baner offline, granica błędu dla ekranów z przyciskiem „Spróbuj ponownie”.
+- Podział kodu na ekrany; dane demo ładowane dopiero w trybie demo (główny plik JS 482 kB → bez ostrzeżeń buildu).
+- Testy: Vitest 68 + Worker 34 ✅, Playwright 90 ✅ (2 pominięte celowo).
+
 ## Do zrobienia
 
-- [ ] Etap 8 — onboarding, ustawienia, PL/EN, dostępność, offline
 - [ ] Etap 9 — wdrożenie (po Twojej decyzji; najpierw uruchomienie lokalne)

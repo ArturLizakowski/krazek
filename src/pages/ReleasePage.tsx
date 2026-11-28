@@ -214,17 +214,20 @@ export function ReleasePage() {
             {t('release.market')}
           </h3>
           {market ? (
-            <dl>
-              {market.lowestPrice ? (
-                <DetailRow label={t('release.lowestPrice')}>{formatMoney(market.lowestPrice, lang)}</DetailRow>
-              ) : (
-                <p className="py-2 text-muted">{t('release.noMarket')}</p>
-              )}
-              <DetailRow label={t('release.forSale')}>{market.numForSale ?? 0}</DetailRow>
+            <>
+              {!market.lowestPrice && <p className="py-2 text-muted">{t('release.noMarket')}</p>}
+              <dl>
+                {market.lowestPrice && (
+                  <DetailRow label={t('release.lowestPrice')}>{formatMoney(market.lowestPrice, lang)}</DetailRow>
+                )}
+                <DetailRow label={t('release.forSale')}>{market.numForSale ?? 0}</DetailRow>
+              </dl>
               <p className="pt-2 text-xs text-muted">
-                {t('release.marketUpdated', { date: formatDate(market.fetchedAt, lang, { dateStyle: 'medium', timeStyle: 'short' }) })}
+                {t('release.marketUpdated', {
+                  date: formatDate(market.fetchedAt, lang, { dateStyle: 'medium', timeStyle: 'short' }),
+                })}
               </p>
-            </dl>
+            </>
           ) : (
             <p className="text-muted">{remote.status === 'loading' ? t('common.loading') : t('state.offline.title')}</p>
           )}

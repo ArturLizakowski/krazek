@@ -9,7 +9,6 @@ export function UpdatePrompt() {
   const toast = useToast()
   const {
     needRefresh: [needRefresh, setNeedRefresh],
-    offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, registration) {
@@ -26,12 +25,6 @@ export function UpdatePrompt() {
     })
     setNeedRefresh(false)
   }, [needRefresh, setNeedRefresh, t, toast, updateServiceWorker])
-
-  useEffect(() => {
-    if (!offlineReady) return
-    toast.show(t('update.offlineReady'))
-    setOfflineReady(false)
-  }, [offlineReady, setOfflineReady, t, toast])
 
   return null
 }

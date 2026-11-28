@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { expect, test } from './fixtures'
+import { expect, test, waitForServiceWorker } from './fixtures'
 
 const COVER = fileURLToPath(new URL('./assets/cover.jpg', import.meta.url))
 
@@ -35,6 +35,8 @@ test.describe('cover photo', () => {
 
   test('disables photo buttons offline', async ({ page, context }) => {
     await page.goto('/scan/cover')
+    await waitForServiceWorker(page)
+    await expect(page.getByRole('button', { name: 'Zrób zdjęcie' })).toBeEnabled()
     await context.setOffline(true)
     await expect(page.getByRole('button', { name: 'Zrób zdjęcie' })).toBeDisabled()
     await expect(page.getByText('Brak połączenia', { exact: true })).toBeVisible()

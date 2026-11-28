@@ -1,30 +1,42 @@
+import { lazy, Suspense, type ComponentType } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider, type RouteObject } from 'react-router'
 import { AppShell } from './components/AppShell'
-import { CollectionItemPage } from './pages/CollectionItemPage'
-import { CollectionPage } from './pages/CollectionPage'
-import { CoverPage } from './pages/CoverPage'
+import { LoadingState } from './components/StateViews'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { ReleasePage } from './pages/ReleasePage'
-import { ScanPage } from './pages/ScanPage'
-import { ScanResultsPage } from './pages/ScanResultsPage'
-import { SearchPage } from './pages/SearchPage'
-import { SettingsPage } from './pages/SettingsPage'
-import { WishlistPage } from './pages/WishlistPage'
+import { useSettings } from './state/settings'
+
+/** Route-level code splitting: each screen is its own chunk. */
+function page<K extends string>(loader: () => Promise<Record<K, ComponentType>>, name: K) {
+  const Component = lazy<ComponentType>(async () => ({ default: (await loader())[name] as ComponentType }))
+  return <Component />
+}
+
+/** "/" is the PWA start_url: first run → onboarding, afterwards → collection. */
+function RootRedirect() {
+  const { settings } = useSettings()
+  return <Navigate to={settings.onboardingDone ? '/collection' : '/welcome'} replace />
+}
 
 export const routes: RouteObject[] = [
   {
+    path: 'welcome',
+    element: <Suspense fallback={<LoadingState />}>{page(() => import('./pages/WelcomePage'), 'WelcomePage')}</Suspense>,
+  },
+  {
     element: <AppShell />,
     children: [
-      { index: true, element: <Navigate to="/collection" replace /> },
-      { path: 'scan', element: <ScanPage /> },
-      { path: 'scan/results', element: <ScanResultsPage /> },
-      { path: 'scan/cover', element: <CoverPage /> },
-      { path: 'search', element: <SearchPage /> },
-      { path: 'release/:id', element: <ReleasePage /> },
-      { path: 'collection', element: <CollectionPage /> },
-      { path: 'collection/:itemId', element: <CollectionItemPage /> },
-      { path: 'wishlist', element: <WishlistPage /> },
-      { path: 'settings', element: <SettingsPage /> },
+      { index: true, element: <RootRedirect /> },
+      { path: 'scan', element: page(() => import('./pages/ScanPage'), 'ScanPage') },
+      { path: 'scan/results', element: page(() => import('./pages/ScanResultsPage'), 'ScanResultsPage') },
+      { path: 'scan/cover', element: page(() => import('./pages/CoverPage'), 'CoverPage') },
+      { path: 'search', element: page(() => import('./pages/SearchPage'), 'SearchPage') },
+      { path: 'release/:id', element: page(() => import('./pages/ReleasePage'), 'ReleasePage') },
+      { path: 'collection', element: page(() => import('./pages/CollectionPage'), 'CollectionPage') },
+      { path: 'collection/:itemId', element: page(() => import('./pages/CollectionItemPage'), 'CollectionItemPage') },
+      { path: 'wishlist', element: page(() => import('./pages/WishlistPage'), 'WishlistPage') },
+      { path: 'settings', element: page(() => import('./pages/SettingsPage'), 'SettingsPage') },
+      { path: 'settings/privacy', element: page(() => import('./pages/PrivacyPage'), 'PrivacyPage') },
+      { path: 'install', element: page(() => import('./pages/InstallPage'), 'InstallPage') },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

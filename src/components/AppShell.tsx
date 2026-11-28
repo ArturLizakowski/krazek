@@ -1,9 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router'
 import { useT } from '../state/i18n'
 import { useOnline } from '../state/online'
+import { ErrorBoundary } from './ErrorBoundary'
+import { ErrorState, LoadingState } from './StateViews'
 import { WifiOffIcon } from './icons'
 import { TabBar } from './TabBar'
+
+function RouteError() {
+  const { t } = useT()
+  const online = useOnline()
+  return (
+    <ErrorState
+      message={online ? t('state.error.generic') : t('state.offline.body')}
+      onRetry={() => window.location.reload()}
+    />
+  )
+}
+
+const renderRouteError = () => <RouteError />
 
 export function AppShell() {
   const { t } = useT()
@@ -14,8 +29,15 @@ export function AppShell() {
 
   // The page itself never scrolls (no rubber-banding); <main> is the scroll container.
   // New screens start at the top; back/forward keeps the browser's position.
+  // Focus moves to the new screen so screen readers announce it (not on the first render).
+  const firstRender = useRef(true)
   useEffect(() => {
     if (navigationType !== 'POP') mainRef.current?.scrollTo({ top: 0 })
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    mainRef.current?.focus({ preventScroll: true })
   }, [location.pathname, navigationType])
 
   return (
@@ -44,7 +66,11 @@ export function AppShell() {
         className="relative flex-1 overflow-y-auto overscroll-contain focus:outline-none"
         style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}
       >
-        <Outlet />
+        <ErrorBoundary key={location.pathname} fallback={renderRouteError}>
+          <Suspense fallback={<LoadingState />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <TabBar />
     </div>

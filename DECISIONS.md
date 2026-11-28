@@ -25,6 +25,13 @@ Format: data · decyzja · powód.
 - **2026-11-28 · Kontrakt API w `shared/apiTypes.ts`,** importowany przez frontend i Worker — jedna definicja typów żądań i odpowiedzi.
 - **2026-11-28 · Model danych:** `releases` (cache metadanych Discogs) + `collection` (egzemplarze) + `wishlist` + `settings`. Rekord częściowy (bez `fetchedAt`) nigdy nie nadpisuje pełnego. Wydanie bez odwołań jest usuwane.
 
+## UX i dostępność
+
+- **2026-11-28 · Brak toastu „gotowa do pracy offline”.** Pojawiał się przy pierwszym uruchomieniu i zasłaniał przyciski, a nic nie wnosił; zostaje tylko toast o nowej wersji.
+- **2026-11-28 · Testy dostępności axe-core (`@axe-core/playwright`) w e2e.** Automatyczna kontrola kontrastu i semantyki w obu motywach; uzupełnia ręczny test VoiceOver na iPhonie.
+- **2026-11-28 · Ekrany ładowane leniwie (React.lazy).** Mniejszy start aplikacji; wszystkie części są w precache, więc offline działa tak samo.
+- **2026-11-28 · Na iOS pliki eksportu przez arkusz udostępniania.** W aplikacji z ekranu początkowego `<a download>` bywa zawodne; arkusz pozwala „Zachowaj w Plikach”.
+
 ## Backend
 
 - **2026-11-28 · Worker jako osobny pakiet `api/` w npm workspaces.** Jedno `npm install` w katalogu głównym instaluje frontend i backend; wspólne typy z `shared/`.

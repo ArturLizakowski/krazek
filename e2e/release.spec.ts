@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test, waitForServiceWorker } from './fixtures'
 
 test.describe('release details', () => {
   test('shows metadata, tracklist and Discogs price data', async ({ page }) => {
@@ -59,6 +59,7 @@ test.describe('release details', () => {
     await page.getByRole('button', { name: 'Dodaj do kolekcji' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Dodaj do kolekcji' }).click()
     await expect(page.getByTestId('owned-copies')).toBeVisible()
+    await waitForServiceWorker(page)
 
     await context.setOffline(true)
     await page.getByRole('navigation', { name: 'Główna nawigacja' }).getByRole('link', { name: 'Kolekcja' }).click()
