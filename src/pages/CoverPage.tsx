@@ -179,7 +179,7 @@ export function CoverPage() {
             </h2>
             <ul className="-mx-2 space-y-1">
               {candidates.map((release) => (
-                <ReleaseRow key={release.discogsId} release={release} status={status} />
+                <ReleaseRow key={release.discogsId} release={release} status={status} source="cover" />
               ))}
             </ul>
             <p className="mt-4 text-center text-sm text-muted">

@@ -32,7 +32,7 @@ export function ScanResultsPage() {
   // Exactly one hit: go straight to the release (replace, so "back" returns to the scanner).
   const single = search.status === 'success' && search.data.results.length === 1 ? search.data.results[0] : undefined
   useEffect(() => {
-    if (single) void navigate(`/release/${single.discogsId}`, { replace: true, state: { summary: single } })
+    if (single) void navigate(`/release/${single.discogsId}`, { replace: true, state: { summary: single, source: 'barcode' } })
   }, [single, navigate])
 
   const owned = (localMatches ?? []).filter((r) => (status?.owned.get(r.discogsId) ?? 0) > 0)
@@ -77,7 +77,7 @@ export function ScanResultsPage() {
         </h2>
         <ul className="space-y-1">
           {search.data.results.map((release) => (
-            <ReleaseRow key={release.discogsId} release={release} status={status} />
+            <ReleaseRow key={release.discogsId} release={release} status={status} source="barcode" />
           ))}
         </ul>
       </section>

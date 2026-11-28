@@ -21,3 +21,8 @@ export function matchesQuery(haystack: string, query: string): boolean {
 export function compareText(a: string, b: string, locale = 'pl'): number {
   return a.localeCompare(b, locale, { sensitivity: 'base', numeric: true })
 }
+
+/** Remove Discogs disambiguation numbers from artist credits: "Pers (3) & Kali (15)" → "Pers & Kali". */
+export function displayCredit(credit: string): string {
+  return credit.replace(/\s\(\d+\)(?=$|[\s,&/])/g, '').replace(/\*(?=$|[\s,&/])/g, '').trim()
+}

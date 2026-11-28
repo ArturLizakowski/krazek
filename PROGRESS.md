@@ -45,9 +45,16 @@
 - Wyszukiwanie ręczne: wykonawca, tytuł, nr katalogowy, dowolna fraza, format; zapytanie w adresie URL; „Pokaż więcej”; stany: podpowiedź, ładowanie, brak wyników, błąd, offline.
 - Testy: Vitest 44 ✅, Playwright 40 ✅.
 
+## Etap 6 — szczegóły wydania + dodawanie do kolekcji ✅ (2026-11-28)
+
+- Szczegóły: okładka, tytuł, wykonawcy (bez numerów rozróżniających Discogs), format/rok/kraj, wytwórnia, nr kat., gatunki i style, kody, tracklista z nagłówkami stron, ceny (najniższa oferta, liczba ofert, data), link do Discogs, atrybucja.
+- Dane natychmiast z wyniku wyszukiwania lub z lokalnej bazy, potem odświeżenie z API; dla posiadanych wydań świeże dane (np. ceny) zapisują się lokalnie, więc działają offline.
+- Arkusz „Dodaj do kolekcji” (natywny `<dialog>`): stan płyty i okładki wg Goldmine z opisami, cena zakupu z walutą (parsowanie „129,99”, „1 299,50”), notatka; rozwijane: półka, pozycja, kolor, data zakupu (z podpowiedziami z kolekcji).
+- Posiadane egzemplarze na stronie wydania, „Dodaj kolejny egzemplarz”, przełącznik listy życzeń; po dodaniu prośba o trwałe przechowywanie (`navigator.storage.persist()`).
+- Testy: Vitest 49 ✅, Playwright 50 ✅.
+
 ## Do zrobienia
 
-- [ ] Etap 6 — szczegóły wydania + dodawanie
 - [ ] Etap 7 — kolekcja, lista życzeń, eksport/import
 - [ ] Etap 8 — onboarding, ustawienia, PL/EN, dostępność, offline
 - [ ] Etap 9 — wdrożenie (po Twojej decyzji; najpierw uruchomienie lokalne)

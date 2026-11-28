@@ -61,7 +61,7 @@ export const pl = {
 
   'scan.title': 'Skanuj',
   'scan.mode.label': 'Sposób wyszukiwania',
-  'scan.mode.barcode': 'Kod kreskowy',
+  'scan.mode.barcode': 'Kod',
   'scan.mode.cover': 'Okładka',
   'scan.mode.search': 'Szukaj',
   'scan.startCamera': 'Włącz aparat',
@@ -107,7 +107,7 @@ export const pl = {
   'cover.title': 'Zdjęcie okładki',
   'cover.format': 'Format płyty',
   'cover.takePhoto': 'Zrób zdjęcie',
-  'cover.pickPhoto': 'Wybierz z galerii',
+  'cover.pickPhoto': 'Z galerii',
   'cover.hint': 'Sfotografuj przód okładki na wprost, przy dobrym świetle, bez odbić.',
   'cover.preparing': 'Przygotowuję zdjęcie…',
   'cover.identifying': 'Rozpoznaję okładkę…',

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { ReleaseSummary } from '../../shared/apiTypes'
+import type { ItemSource } from '../db/types'
 import { useT } from '../state/i18n'
 import type { LibraryStatus } from '../state/library'
 import { CoverImage } from './CoverImage'
@@ -10,7 +11,15 @@ export function releaseMeta(r: Pick<ReleaseSummary, 'year' | 'country' | 'format
 }
 
 /** A Discogs search hit / candidate. Links to the release details and passes the summary along. */
-export function ReleaseRow({ release, status }: { release: ReleaseSummary; status?: LibraryStatus }) {
+export function ReleaseRow({
+  release,
+  status,
+  source = 'search',
+}: {
+  release: ReleaseSummary
+  status?: LibraryStatus
+  source?: ItemSource
+}) {
   const { t } = useT()
   const owned = status?.owned.get(release.discogsId) ?? 0
   const wished = status?.wished.has(release.discogsId) ?? false
@@ -19,7 +28,7 @@ export function ReleaseRow({ release, status }: { release: ReleaseSummary; statu
     <li>
       <Link
         to={`/release/${release.discogsId}`}
-        state={{ summary: release }}
+        state={{ summary: release, source }}
         className="flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-surface-2"
         data-testid="release-row"
       >

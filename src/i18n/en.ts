@@ -109,7 +109,7 @@ export const en: Record<MessageKey, string> = {
   'cover.title': 'Cover photo',
   'cover.format': 'Format',
   'cover.takePhoto': 'Take photo',
-  'cover.pickPhoto': 'Choose from library',
+  'cover.pickPhoto': 'From library',
   'cover.hint': 'Photograph the front cover straight on, in good light, without glare.',
   'cover.preparing': 'Preparing the photo…',
   'cover.identifying': 'Identifying the cover…',
