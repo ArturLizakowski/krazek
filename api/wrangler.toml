@@ -19,7 +19,7 @@ ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173"
 # Vision model used by /identify (any current Claude model with image input).
 CLAUDE_MODEL = "claude-haiku-4-5"
 # Discogs requires a descriptive User-Agent.
-DISCOGS_USER_AGENT = "Krazek/0.1 (+https://github.com/krazek-app)"
+DISCOGS_USER_AGENT = "Krazek/0.1 (personal record catalogue PWA)"
 
 # Per-device request limits (Workers Rate Limiting binding; period must be 10 or 60 s).
 [[ratelimits]]

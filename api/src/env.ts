@@ -19,5 +19,5 @@ export interface Env {
 }
 
 export const API_VERSION = '0.1.0'
-export const DEFAULT_USER_AGENT = 'Krazek/0.1 (+https://github.com/krazek-app)'
+export const DEFAULT_USER_AGENT = 'Krazek/0.1 (personal record catalogue PWA)'
 export const DEFAULT_CLAUDE_MODEL = 'claude-haiku-4-5'
