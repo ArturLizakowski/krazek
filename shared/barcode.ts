@@ -49,6 +49,18 @@ export function barcodeVariants(raw: string): string[] {
   return [...variants]
 }
 
+/**
+ * The code as printed under the bars, with the usual spaces
+ * (EAN-13 "5 902898 173314", UPC-A "0 93624 90559 2"). Discogs users often
+ * enter barcodes this way. Returns null for other lengths.
+ */
+export function spacedBarcode(raw: string): string | null {
+  const d = digitsOnly(raw)
+  if (d.length === 13) return `${d[0]} ${d.slice(1, 7)} ${d.slice(7)}`
+  if (d.length === 12) return `${d[0]} ${d.slice(1, 6)} ${d.slice(6, 11)} ${d[11]}`
+  return null
+}
+
 /** Do two barcode spellings denote the same product? */
 export function sameBarcode(a: string, b: string): boolean {
   return normalizeBarcode(a) === normalizeBarcode(b)

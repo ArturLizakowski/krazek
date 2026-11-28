@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { digitsOnly } from '../../shared/barcode'
 import { describeApiError } from '../api'
 import { CoverImage } from '../components/CoverImage'
+import { CONNECT_LINK, DemoNotice } from '../components/DemoNotice'
 import { ReleaseRow } from '../components/ReleaseRow'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { EmptyState, ErrorState, LoadingState, OfflineState } from '../components/StateViews'
@@ -48,6 +49,11 @@ export function ScanResultsPage() {
       <Link to="/scan" replace className="btn-ghost">
         <BarcodeIcon size={20} /> {t('results.scanAgain')}
       </Link>
+      {api.mode === 'mock' && (
+        <Link to={CONNECT_LINK} className="btn-ghost">
+          {t('demo.connect')}
+        </Link>
+      )}
     </>
   )
 
@@ -65,7 +71,7 @@ export function ScanResultsPage() {
       <EmptyState
         icon={<BarcodeIcon size={48} />}
         title={t('results.empty.title')}
-        body={t('results.empty.body', { code })}
+        body={api.mode === 'mock' ? t('demo.results.empty', { code }) : t('results.empty.body', { code })}
         actions={alternatives}
       />
     )
@@ -87,6 +93,7 @@ export function ScanResultsPage() {
   return (
     <>
       <ScreenHeader title={t('results.title', { code })} back backTo="/scan" />
+      <DemoNotice />
       <div className="mx-auto max-w-3xl space-y-4 py-4">
         {owned.length > 0 && (
           <section className="card mx-4 p-4" aria-labelledby="local-match" data-testid="local-match">

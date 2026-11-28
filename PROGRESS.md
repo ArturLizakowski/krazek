@@ -93,6 +93,13 @@
 - `DEPLOY.md`: uruchomienie z backendem jednym poleceniem, instrukcja dla Windows krok po kroku, import Twojej kolekcji lokalnie, nowe pozycje w rozwiązywaniu problemów.
 - Testy: Vitest 68 + Worker 35 ✅, Playwright 90 ✅ (chromium + mobile-chromium, 2 pominięte celowo).
 
+## Poprawka: „zeskanowałem płyty i nie ma wyników” ✅ (2026-11-28)
+
+- Przyczyna: aplikacja działała w trybie demo (`npm run dev`, brak `api/.dev.vars`). Tryb demo nie pyta Discogs i zna tylko 15 przykładowych wydań, a komunikat mówił „nie pasuje do żadnego wydania w Discogs”, co wprowadzało w błąd.
+- Tryb demo jest teraz widoczny: baner na ekranach Skanuj / Okładka / Szukaj i na wynikach („Jak połączyć z Discogs”), w pustych wynikach prawdziwy powód zamiast „brak w Discogs”, w Ustawieniach → Połączenie z serwerem 3 kroki uruchomienia z tokenem.
+- Backend: wyszukiwanie po kodzie próbuje dodatkowo zapisu ze spacjami (jak na okładce, np. `5 902898 173314`), a na końcu wyszukiwania tekstowego z filtrem dokładnego dopasowania kodu — więcej trafień dla płyt, których kod w Discogs wpisano niestandardowo.
+- Testy: Vitest 69 + Worker 36 ✅, Playwright 92 ✅ (2 pominięte celowo).
+
 ## Do zrobienia
 
 - [ ] Uruchomienie u Ciebie na Windows (`npm install`, `npm run dev` / `npm run dev:full`) i testy WebKit (`npx playwright install chromium webkit`, `npm run check`)

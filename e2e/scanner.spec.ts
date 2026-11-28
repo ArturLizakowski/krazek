@@ -51,6 +51,18 @@ test.describe('barcode scanner', () => {
     await expect(page.getByText('Nie znaleziono wydania')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Zrób zdjęcie okładki' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Szukaj ręcznie' })).toBeVisible()
+    // Demo mode must not pretend Discogs was asked.
+    await expect(page.getByText(/W trybie demo kod 5901234123457 jest sprawdzany tylko/)).toBeVisible()
+    await expect(page.getByText('nie pasuje do żadnego wydania w Discogs')).toHaveCount(0)
+  })
+
+  test('explains demo mode and links to the Discogs setup steps', async ({ page }) => {
+    await page.goto('/scan')
+    const notice = page.getByTestId('demo-notice')
+    await expect(notice).toContainText('Tryb demo')
+    await notice.getByRole('link', { name: 'Jak połączyć z Discogs' }).click()
+    await expect(page).toHaveURL(/\/settings#connection$/)
+    await expect(page.getByTestId('demo-steps')).toContainText('npm run dev:full')
   })
 
   test('shows the offline state when there is no network', async ({ page, context }) => {

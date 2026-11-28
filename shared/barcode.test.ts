@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { barcodeVariants, digitsOnly, gs1CheckDigit, isValidGtin, normalizeBarcode, sameBarcode } from './barcode'
+import {
+  barcodeVariants,
+  digitsOnly,
+  gs1CheckDigit,
+  isValidGtin,
+  normalizeBarcode,
+  sameBarcode,
+  spacedBarcode,
+} from './barcode'
 
 describe('barcode helpers', () => {
   it('strips non-digits', () => {
@@ -35,5 +43,11 @@ describe('barcode helpers', () => {
   it('compares spellings', () => {
     expect(sameBarcode('0 36000 29145 2', '0036000291452')).toBe(true)
     expect(sameBarcode('5901234123457', '5901234123450')).toBe(false)
+  })
+
+  it('formats codes with the printed spaces', () => {
+    expect(spacedBarcode('5902898173314')).toBe('5 902898 173314')
+    expect(spacedBarcode('093624905592')).toBe('0 93624 90559 2')
+    expect(spacedBarcode('96385074')).toBeNull()
   })
 })

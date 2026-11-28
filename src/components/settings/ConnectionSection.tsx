@@ -52,13 +52,24 @@ export function ConnectionSection() {
   }
 
   return (
-    <section className="card space-y-4 p-4" aria-labelledby="settings-connection">
+    <section id="connection" className="card scroll-mt-20 space-y-4 p-4" aria-labelledby="settings-connection">
       <h2 id="settings-connection" className="font-semibold">
         {t('settings.connection')}
       </h2>
       <p className="text-sm text-muted" data-testid="api-mode">
         {api.mode === 'mock' ? t('settings.mode.mock') : t('settings.mode.live', { url: api.baseUrl })}
       </p>
+      {api.mode === 'mock' && (
+        <div className="rounded-xl bg-surface-2 p-3 text-sm" data-testid="demo-steps">
+          <p className="font-semibold">{t('settings.demo.howTo')}</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            <li>{t('settings.demo.step1')}</li>
+            <li>{t('settings.demo.step2')}</li>
+            <li>{t('settings.demo.step3')}</li>
+          </ol>
+          <p className="mt-2 text-muted">{t('settings.demo.deployed')}</p>
+        </div>
+      )}
       <form onSubmit={save} className="space-y-2" noValidate>
         <label htmlFor="api-url" className="field-label">
           {t('settings.apiUrl')}

@@ -43,6 +43,9 @@ Format: data · decyzja · powód.
 - **2026-11-28 · Waluta cen:** lista walut `curr_abbr` Discogs (EUR, USD, GBP, CAD, AUD, JPY, CHF, MXN, BRL, NZD, SEK, ZAR) — PLN nie jest obsługiwany przez Discogs, domyślnie EUR.
 - **2026-11-28 · `npm audit`: 4 ostrzeżenia „moderate” w `glob`/`minimatch` (zależność `workbox-build` używana tylko przy buildzie).** Proponowana naprawa to downgrade `vite-plugin-pwa` do 1.x — nie stosuję, bo nie dotyczy kodu w przeglądarce ani Workera.
 
+- **2026-11-28 · Tryb demo zawsze widoczny na ekranach wyszukiwania.** Użytkownik zeskanował prawdziwe płyty w trybie demo i dostał „brak w Discogs”. Baner + osobne komunikaty pustych wyników dla trybu demo; liczby przykładowych płyt nie wpisuję w tekst („kilkanaście”), żeby nie rozjechała się z danymi.
+- **2026-11-28 · Kolejność prób przy wyszukiwaniu po kodzie:** cyfry → wariant UPC/EAN z/bez zera → zapis ze spacjami → `q=<cyfry>` z filtrem `sameBarcode`. Dokumentacja Discogs podaje przykład parametru `barcode` ze spacjami, a wytyczne bazy każą wpisywać kod „jak na wydaniu”; nie da się tego zweryfikować z tego środowiska (brak dostępu do api.discogs.com), więc tańsze próby idą pierwsze, a każda odpowiedź jest w cache.
+
 ## Testy i środowisko
 
 - **2026-11-28 · WebKit w Playwright niedostępny w środowisku budowania.** Pobranie przeglądarki WebKit blokuje allowlista sieci (`playwright.download.prss.microsoft.com`, `cdn.playwright.dev`). Projekt `webkit` jest skonfigurowany i uruchomisz go lokalnie po `npx playwright install webkit`. Zastępczo testy biegną też w projekcie `mobile-chromium` (viewport telefonu, dotyk). Ostateczna weryfikacja Safari: test na fizycznym iPhonie.

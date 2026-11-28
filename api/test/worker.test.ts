@@ -105,6 +105,27 @@ describe('/search', () => {
     expect((await call(request('/search?q=x&page=0'), discogsOnly())).status).toBe(400)
   })
 
+  it('falls back to the spaced spelling and then to a free-text search filtered by barcode', async () => {
+    const seen: string[] = []
+    const fetchImpl = mockFetch((url) => {
+      seen.push(url.searchParams.get('barcode') ?? `q=${url.searchParams.get('q')}`)
+      if (url.searchParams.get('q') === '5902898173314') {
+        return jsonResponse(
+          searchResponse([
+            searchHit({ id: 1, barcode: ['5 902898 173314'] }),
+            searchHit({ id: 2, catno: '5902898173314', barcode: ['5 900000 000000'] }),
+          ]),
+        )
+      }
+      return jsonResponse(searchResponse([]))
+    })
+    const res = await call(request('/search?barcode=5902898173314'), fetchImpl)
+    const body = (await res.json()) as any
+    expect(seen).toEqual(['5902898173314', '5 902898 173314', 'q=5902898173314'])
+    expect(body.results.map((r: any) => r.discogsId)).toEqual([1])
+    expect(body.total).toBe(1)
+  })
+
   it('retries barcode searches with the other UPC/EAN spelling', async () => {
     const seen: string[] = []
     const fetchImpl = mockFetch((url) => {

@@ -197,7 +197,7 @@ export function CoverPage() {
         {phase.name === 'done' && candidates.length === 0 && (
           <div className="card p-6 text-center" data-state="empty">
             <h2 className="text-lg font-semibold">{t('cover.noMatch.title')}</h2>
-            <p className="mt-1 text-muted">{t('cover.noMatch.body')}</p>
+            <p className="mt-1 text-muted">{api.mode === 'mock' ? t('demo.cover.empty') : t('cover.noMatch.body')}</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center">
               <Link className="btn-primary" to={searchLink(format, identification?.artist, identification?.title)}>
                 <SearchIcon size={20} /> {t('cover.searchManually')}

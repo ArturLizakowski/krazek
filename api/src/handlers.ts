@@ -10,7 +10,7 @@ import {
   type SearchParams,
   type SearchResponse,
 } from '../../shared/apiTypes'
-import { barcodeVariants, digitsOnly } from '../../shared/barcode'
+import { barcodeVariants, digitsOnly, sameBarcode, spacedBarcode } from '../../shared/barcode'
 import type { JsonCache } from './cache'
 import { identifyCover } from './claude'
 import { DiscogsClient, type DiscogsSearchQuery } from './discogs'
@@ -110,13 +110,22 @@ export async function searchReleases(env: Env, deps: Deps, params: SearchParams)
   }
   if (!params.barcode) return cachedSearch(client, deps.cache, base)
 
-  // Discogs stores barcodes inconsistently (UPC-A with or without the leading 0): try each spelling.
-  let last: SearchResponse | undefined
-  for (const barcode of barcodeVariants(params.barcode)) {
-    last = await cachedSearch(client, deps.cache, { ...base, barcode })
-    if (last.results.length > 0) return last
+  // Discogs stores barcodes inconsistently (UPC-A with or without the leading 0, digits with or
+  // without the printed spaces): try each spelling, cheapest first, and stop at the first hit.
+  const spellings = new Set(barcodeVariants(params.barcode))
+  const spaced = spacedBarcode(params.barcode)
+  if (spaced) spellings.add(spaced)
+  for (const barcode of spellings) {
+    const result = await cachedSearch(client, deps.cache, { ...base, barcode })
+    if (result.results.length > 0) return result
   }
-  return last ?? { results: [], page: 1, pages: 0, total: 0 }
+
+  // Last resort: free-text search for the digits, keeping only releases whose barcode really
+  // matches (a bare number in `q` can also hit catalogue numbers or track titles).
+  const target = params.barcode
+  const loose = await cachedSearch(client, deps.cache, { ...base, q: target })
+  const results = loose.results.filter((r) => r.barcodes.some((b) => sameBarcode(b, target)))
+  return { results, page: 1, pages: results.length > 0 ? 1 : 0, total: results.length }
 }
 
 export async function handleSearch(url: URL, env: Env, deps: Deps): Promise<Response> {

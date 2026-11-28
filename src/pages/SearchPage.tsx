@@ -125,7 +125,7 @@ export function SearchPage() {
   } else if (results.state === 'error') {
     body = <ErrorState message={describeApiError(t, results.error)} onRetry={() => setRetryToken((n) => n + 1)} />
   } else if (results.items.length === 0) {
-    body = <EmptyState icon={<SearchIcon size={48} />} title={t('search.empty.title')} body={t('search.empty.body')} />
+    body = <EmptyState icon={<SearchIcon size={48} />} title={t('search.empty.title')} body={api.mode === 'mock' ? t('demo.search.empty') : t('search.empty.body')} />
   } else {
     body = (
       <section aria-labelledby="search-results">
