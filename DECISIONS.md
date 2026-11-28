@@ -52,6 +52,10 @@ Format: data · decyzja · powód.
 - **2026-11-28 · Bez KV przy pierwszym wdrożeniu.** Cache API nie działa na `*.workers.dev`, zostaje cache w pamięci izolatu; dla jednej osoby limit Discogs (60/min) wystarcza. KV można dodać później (DEPLOY.md §5.4).
 - **2026-11-28 · Domena Pages w CORS po wdrożeniu frontendu.** Adres Pages znamy dopiero po pierwszym wdrożeniu (może mieć losową końcówkę), więc skrypt dopisuje go do `ALLOWED_ORIGINS` w `wrangler.toml` (trwale, w repozytorium) i ponownie wdraża Workera.
 
+- **2026-11-29 · Publiczne repozytorium `krazek` na GitHubie, bez licencji.** Kod widoczny dla wszystkich, ale bez licencji wszystkie prawa zastrzeżone (nikt nie może go legalnie kopiować ani używać).
+- **2026-11-29 · Dane testowe zanonimizowane także w historii.** Pliki `collection-export.csv` (testy jednostkowe i e2e) zawierały 7 wierszy z Twojej kolekcji z cenami zakupu, datami i identyfikatorami. Przed pierwszym wysłaniem na GitHuba ceny, daty i `UniqueId` zastąpiłem fikcyjnymi we wszystkich commitach (`git filter-branch`, historia nie była jeszcze nigdzie wysłana); tytuły i ID wydań Discogs zostały, bo to dane publiczne.
+- **2026-11-29 · CI w GitHub Actions z WebKit.** Workflow `.github/workflows/ci.yml` uruchamia to samo co `npm run check` (typecheck, lint, Vitest, build, Playwright) na Chromium i WebKit — runnery GitHuba mogą pobrać WebKit, którego nie było w środowisku budowania.
+
 ## Testy i środowisko
 
 - **2026-11-28 · WebKit w Playwright niedostępny w środowisku budowania.** Pobranie przeglądarki WebKit blokuje allowlista sieci (`playwright.download.prss.microsoft.com`, `cdn.playwright.dev`). Projekt `webkit` jest skonfigurowany i uruchomisz go lokalnie po `npx playwright install webkit`. Zastępczo testy biegną też w projekcie `mobile-chromium` (viewport telefonu, dotyk). Ostateczna weryfikacja Safari: test na fizycznym iPhonie.
