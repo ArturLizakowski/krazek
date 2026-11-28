@@ -120,7 +120,7 @@ Konto przez link e-mail, Stripe Checkout + webhook, N darmowych skanów liczonyc
 - Błędy: `{ "error": { "code": "rate_limited", "message": "…", "retryAfter": 60 } }`; kody: `bad_request` 400, `forbidden` 403, `not_found` 404, `payload_too_large` 413, `unsupported_media_type` 415, `not_recognized` 422, `rate_limited` 429, `not_configured` 503, `upstream_error` 502, `upstream_timeout` 504, `internal` 500.
 
 ### `GET /health`
-`{ "status": "ok", "version": "0.1.0" }`
+`{ "status": "ok", "version": "0.1.0", "services": { "discogs": true, "vision": false } }` — `services` mówi tylko, czy klucz `DISCOGS_TOKEN` / `ANTHROPIC_API_KEY` jest ustawiony (nigdy jego wartość); Ustawienia → „Sprawdź połączenie” ostrzega o brakującym kluczu.
 
 ### `GET /search`
 Parametry: `q`, `artist`, `title`, `catno`, `barcode`, `format` (`vinyl|cd|cassette`), `page` (≥1). Wymagany co najmniej jeden z: q, artist, title, catno, barcode. Dla `barcode` backend próbuje też wariantu z/bez wiodącego zera.
