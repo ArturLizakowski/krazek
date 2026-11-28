@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, RouterProvider, type RouteObject } from 'react-router'
 import { AppShell } from './components/AppShell'
+import { CollectionItemPage } from './pages/CollectionItemPage'
 import { CollectionPage } from './pages/CollectionPage'
 import { CoverPage } from './pages/CoverPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -21,6 +22,7 @@ export const routes: RouteObject[] = [
       { path: 'search', element: <SearchPage /> },
       { path: 'release/:id', element: <ReleasePage /> },
       { path: 'collection', element: <CollectionPage /> },
+      { path: 'collection/:itemId', element: <CollectionItemPage /> },
       { path: 'wishlist', element: <WishlistPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },

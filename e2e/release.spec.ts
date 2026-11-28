@@ -41,7 +41,7 @@ test.describe('release details', () => {
     await expect(page.getByRole('button', { name: 'Dodaj kolejny egzemplarz' })).toBeVisible()
 
     await page.getByRole('navigation', { name: 'Główna nawigacja' }).getByRole('link', { name: 'Kolekcja' }).click()
-    await expect(page.getByText('1 pozycja')).toBeVisible()
+    await expect(page.getByText('1 pozycja', { exact: true })).toBeVisible()
   })
 
   test('toggles the wishlist', async ({ page }) => {

@@ -23,6 +23,7 @@ export const pl = {
   'common.showMore': 'Pokaż więcej',
   'common.unknownArtist': 'Nieznany wykonawca',
   'common.demoMode': 'Tryb demo – dane przykładowe',
+  'common.undo': 'Cofnij',
   'common.confirm': 'Potwierdź',
 
   'state.offline.title': 'Brak połączenia',
@@ -291,6 +292,7 @@ export const pl = {
   'settings.importCsv.hint': 'Obsługuje eksport Krążka i plik „Collection Export” z innej aplikacji.',
   'settings.import.modeTitle': 'Jak przywrócić kopię?',
   'settings.import.modeBody': 'Scalenie dopisze dane z kopii do obecnych. Zastąpienie usunie obecne dane.',
+  'settings.import.preview': 'W kopii: {items} w kolekcji, {wishlist} na liście życzeń.',
   'settings.import.merge': 'Scal',
   'settings.import.replace': 'Zastąp',
   'settings.import.done': 'Przywrócono: {items} w kolekcji, {wishlist} na liście życzeń.',

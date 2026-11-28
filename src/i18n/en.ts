@@ -25,6 +25,7 @@ export const en: Record<MessageKey, string> = {
   'common.showMore': 'Show more',
   'common.unknownArtist': 'Unknown artist',
   'common.demoMode': 'Demo mode – sample data',
+  'common.undo': 'Undo',
   'common.confirm': 'Confirm',
 
   'state.offline.title': 'You are offline',
@@ -293,6 +294,7 @@ export const en: Record<MessageKey, string> = {
   'settings.importCsv.hint': 'Supports Krążek exports and the “Collection Export” file from another app.',
   'settings.import.modeTitle': 'How should the backup be restored?',
   'settings.import.modeBody': 'Merge adds the backup to your current data. Replace deletes the current data first.',
+  'settings.import.preview': 'The backup contains {items} in collection and {wishlist} on wishlist.',
   'settings.import.merge': 'Merge',
   'settings.import.replace': 'Replace',
   'settings.import.done': 'Restored: {items} in collection, {wishlist} on wishlist.',

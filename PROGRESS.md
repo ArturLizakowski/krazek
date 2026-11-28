@@ -53,8 +53,19 @@
 - Posiadane egzemplarze na stronie wydania, „Dodaj kolejny egzemplarz”, przełącznik listy życzeń; po dodaniu prośba o trwałe przechowywanie (`navigator.storage.persist()`).
 - Testy: Vitest 49 ✅, Playwright 50 ✅.
 
+## Etap 7 — kolekcja, lista życzeń, eksport i import ✅ (2026-11-28)
+
+- Kolekcja: siatka/lista (zapamiętywana), wyszukiwanie (wykonawca, tytuł, wytwórnia, nr kat., kod, notatki, kolor — bez polskich znaków), filtry (format, stan, półka, gatunek), 8 sposobów sortowania, stan w adresie URL.
+- Podsumowanie: liczba pozycji, wydano (suma cen zakupu wg walut), szacunkowa wartość rynkowa (najniższe oferty Discogs) z informacją, ile pozycji ma cenę.
+- Egzemplarz: edycja wszystkich pól, usuwanie z potwierdzeniem; link do wydania.
+- Lista życzeń: najniższa cena, „Kupione – do kolekcji” (wpis znika z listy), usuwanie z „Cofnij”.
+- Kopia JSON: eksport (bez identyfikatora urządzenia), przywracanie „Scal” / „Zastąp” z walidacją pliku.
+- CSV: eksport (UTF-8 z BOM), import trzech formatów: eksport Krążka, „Collection Export” z Twojej obecnej aplikacji (półki, kolory, tracklisty, gatunki z przecinkami), eksport kolekcji Discogs; ponowny import nie dubluje pozycji.
+- Uzupełnianie danych z Discogs w tle (≤ 1 zapytanie/s, ponowienie po limicie, postęp w Ustawieniach i na liście kolekcji).
+- Na iOS zapis plików przez arkusz udostępniania („Zachowaj w Plikach”), gdzie indziej zwykłe pobranie.
+- Testy: Vitest 68 + Worker 34 ✅, Playwright 68 ✅.
+
 ## Do zrobienia
 
-- [ ] Etap 7 — kolekcja, lista życzeń, eksport/import
 - [ ] Etap 8 — onboarding, ustawienia, PL/EN, dostępność, offline
 - [ ] Etap 9 — wdrożenie (po Twojej decyzji; najpierw uruchomienie lokalne)
