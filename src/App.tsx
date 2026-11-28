@@ -1,9 +1,11 @@
 import { createBrowserRouter, Navigate, RouterProvider, type RouteObject } from 'react-router'
 import { AppShell } from './components/AppShell'
 import { CollectionPage } from './pages/CollectionPage'
+import { CoverPage } from './pages/CoverPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ScanPage } from './pages/ScanPage'
 import { ScanResultsPage } from './pages/ScanResultsPage'
+import { SearchPage } from './pages/SearchPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { WishlistPage } from './pages/WishlistPage'
 
@@ -14,6 +16,8 @@ export const routes: RouteObject[] = [
       { index: true, element: <Navigate to="/collection" replace /> },
       { path: 'scan', element: <ScanPage /> },
       { path: 'scan/results', element: <ScanResultsPage /> },
+      { path: 'scan/cover', element: <CoverPage /> },
+      { path: 'search', element: <SearchPage /> },
       { path: 'collection', element: <CollectionPage /> },
       { path: 'wishlist', element: <WishlistPage /> },
       { path: 'settings', element: <SettingsPage /> },

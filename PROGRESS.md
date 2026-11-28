@@ -37,9 +37,16 @@
 - Wyniki dla kodu: dopasowania lokalne („Masz już w kolekcji”), kandydaci z Discogs, 1 wynik → od razu wydanie, 0 → zdjęcie okładki / ręczne wyszukiwanie, offline, błąd z ponowieniem.
 - Testy: Vitest 41 ✅, Playwright 26 ✅ — w tym odczyt kodu z fałszywej kamery Chromium przez zxing-wasm.
 
+## Etap 5 — zdjęcie okładki + ręczne wyszukiwanie ✅ (2026-11-28)
+
+- Wybór formatu LP / CD / kaseta (natywne przyciski radio), „Zrób zdjęcie” (`capture="environment"`) i „Wybierz z galerii”.
+- Kompresja w przeglądarce: dłuższy bok ≤ 1024 px, JPEG 0,82, z orientacją EXIF; ponowne kodowanie usuwa metadane (np. GPS).
+- Wynik rozpoznania (wykonawca, tytuł, pewność, odczytany tekst) + do 5 kandydatów; „Nie ma właściwego wydania?” → wyszukiwanie z wypełnionymi polami.
+- Wyszukiwanie ręczne: wykonawca, tytuł, nr katalogowy, dowolna fraza, format; zapytanie w adresie URL; „Pokaż więcej”; stany: podpowiedź, ładowanie, brak wyników, błąd, offline.
+- Testy: Vitest 44 ✅, Playwright 40 ✅.
+
 ## Do zrobienia
 
-- [ ] Etap 5 — zdjęcie okładki + ręczne wyszukiwanie
 - [ ] Etap 6 — szczegóły wydania + dodawanie
 - [ ] Etap 7 — kolekcja, lista życzeń, eksport/import
 - [ ] Etap 8 — onboarding, ustawienia, PL/EN, dostępność, offline
