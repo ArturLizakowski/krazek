@@ -46,6 +46,12 @@ Format: data · decyzja · powód.
 - **2026-11-28 · Tryb demo zawsze widoczny na ekranach wyszukiwania.** Użytkownik zeskanował prawdziwe płyty w trybie demo i dostał „brak w Discogs”. Baner + osobne komunikaty pustych wyników dla trybu demo; liczby przykładowych płyt nie wpisuję w tekst („kilkanaście”), żeby nie rozjechała się z danymi.
 - **2026-11-28 · Kolejność prób przy wyszukiwaniu po kodzie:** cyfry → wariant UPC/EAN z/bez zera → zapis ze spacjami → `q=<cyfry>` z filtrem `sameBarcode`. Dokumentacja Discogs podaje przykład parametru `barcode` ze spacjami, a wytyczne bazy każą wpisywać kod „jak na wydaniu”; nie da się tego zweryfikować z tego środowiska (brak dostępu do api.discogs.com), więc tańsze próby idą pierwsze, a każda odpowiedź jest w cache.
 
+- **2026-11-28 · „Wersja na iOS” = wdrożona PWA instalowana z Safari.** Tak zakładają instrukcje projektu. Natywna aplikacja z App Store wymagałaby Maca z Xcode i konta Apple Developer — poza zakresem.
+- **2026-11-28 · Wdrożenie jednym poleceniem (`npm run deploy`) uruchamiane przez Ciebie.** Środowisko budowania nie ma dostępu do Cloudflare, a logowanie (`wrangler login`) wymaga Twojej przeglądarki; skrypt robi resztę sam i jest idempotentny.
+- **2026-11-28 · Frontend nadal na Cloudflare Pages.** Wrangler 4.169 przekierowuje nowe projekty Pages do Workers Static Assets tylko przy uruchomieniu przez agenta AI; instrukcje projektu wskazują Pages, więc zostaje Pages (Ty uruchamiasz skrypt, bez przekierowania).
+- **2026-11-28 · Bez KV przy pierwszym wdrożeniu.** Cache API nie działa na `*.workers.dev`, zostaje cache w pamięci izolatu; dla jednej osoby limit Discogs (60/min) wystarcza. KV można dodać później (DEPLOY.md §5.4).
+- **2026-11-28 · Domena Pages w CORS po wdrożeniu frontendu.** Adres Pages znamy dopiero po pierwszym wdrożeniu (może mieć losową końcówkę), więc skrypt dopisuje go do `ALLOWED_ORIGINS` w `wrangler.toml` (trwale, w repozytorium) i ponownie wdraża Workera.
+
 ## Testy i środowisko
 
 - **2026-11-28 · WebKit w Playwright niedostępny w środowisku budowania.** Pobranie przeglądarki WebKit blokuje allowlista sieci (`playwright.download.prss.microsoft.com`, `cdn.playwright.dev`). Projekt `webkit` jest skonfigurowany i uruchomisz go lokalnie po `npx playwright install webkit`. Zastępczo testy biegną też w projekcie `mobile-chromium` (viewport telefonu, dotyk). Ostateczna weryfikacja Safari: test na fizycznym iPhonie.

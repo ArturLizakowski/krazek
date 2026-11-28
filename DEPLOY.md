@@ -83,41 +83,65 @@ npx cloudflared tunnel --url http://localhost:4173
 
 Otwórz w Safari na iPhonie wyświetlony adres `https://….trycloudflare.com`. Tryb demo działa od razu. Prawdziwy backend najwygodniej sprawdzić już po wdrożeniu (punkt 5).
 
-## 5. Wdrożenie na Cloudflare (etap 9 — po Twojej decyzji)
+## 5. Wdrożenie na Cloudflare — wersja na iPhone'a
 
-1. Zaloguj się: `npx wrangler login` (otworzy przeglądarkę).
-2. Backend (Worker):
+Krążek to aplikacja webowa (PWA): na iPhonie instalujesz ją z Safari na ekran początkowy, bez App Store. Żeby działała poza Twoim komputerem, musi stać pod publicznym adresem HTTPS — robi to jedno polecenie.
 
-   ```bash
-   cd api
-   npx wrangler secret put DISCOGS_TOKEN
-   npx wrangler secret put ANTHROPIC_API_KEY
-   # opcjonalnie — cache odpowiedzi także na *.workers.dev:
-   npx wrangler kv namespace create CACHE_KV   # wklej zwrócone id do wrangler.toml (sekcja kv_namespaces)
-   npx wrangler deploy
-   ```
+### 5.1 Przed pierwszym wdrożeniem
 
-   Zapisz adres, np. `https://krazek-api.<twoja-subdomena>.workers.dev`, i sprawdź `/health`.
-3. Frontend (Pages):
+- Darmowe konto Cloudflare: <https://dash.cloudflare.com/sign-up> (możesz je założyć w trakcie logowania).
+- Token Discogs w `api/.dev.vars` (punkt 3) — bez niego aplikacja nie znajdzie płyt. Skrypt zapyta o token, jeśli go tam nie ma.
+- Opcjonalnie `ANTHROPIC_API_KEY` w `api/.dev.vars` — rozpoznawanie okładek.
 
-   ```bash
-   cd ..
-   npx wrangler pages project create krazek --production-branch main
-   # macOS / Linux:
-   VITE_API_URL=https://krazek-api.<twoja-subdomena>.workers.dev npm run pages:deploy
-   # Windows PowerShell:
-   $env:VITE_API_URL="https://krazek-api.<twoja-subdomena>.workers.dev"; npm run pages:deploy
-   ```
+### 5.2 Wdrożenie
 
-   Aplikacja będzie pod `https://krazek.pages.dev` (lub podobnym adresem, jeśli nazwa jest zajęta).
-4. CORS: w `api/wrangler.toml` dopisz do `ALLOWED_ORIGINS` adres Pages i wzorzec podglądów, np.
-   `https://krazek.pages.dev,https://*.krazek.pages.dev`, potem `npx wrangler deploy` w katalogu `api`.
-5. Weryfikacja:
-   - komputer, Chrome → DevTools → Application: **Manifest** bez błędów, **Service workers** = activated;
-   - iPhone, Safari: otwórz adres → Udostępnij → **Do ekranu początkowego** → otwórz z ikony (bez pasków Safari);
-   - zeskanuj płytę, zrób zdjęcie okładki, dodaj do kolekcji;
-   - włącz tryb samolotowy → kolekcja nadal się otwiera.
-6. Twoja kolekcja: zapisz plik `Collection Export … .csv` w aplikacji Pliki (np. iCloud Drive) → w Krążku: Ustawienia → **Importuj kolekcję z pliku CSV** → **Uzupełnij teraz** (okładki i tracklisty dla 243 wydań pobierają się ok. 4–5 minut). Potem zrób **kopię zapasową (JSON)**.
+```powershell
+npm run deploy
+```
+
+Skrypt (`scripts/deploy.mjs`) po kolei:
+
+1. loguje do Cloudflare (otworzy przeglądarkę — kliknij **Allow**); przy kilku kontach zapyta, którego użyć;
+2. wdraża backend (Worker `krazek-api`); przy pierwszym wdrożeniu Cloudflare zapyta o nazwę subdomeny `workers.dev` — potwierdź propozycję;
+3. zapisuje klucze z `api/.dev.vars` jako sekrety Workera (nie trafiają do aplikacji ani do repozytorium);
+4. buduje aplikację z adresem Workera i wdraża ją na Cloudflare Pages (projekt `krazek`);
+5. dopisuje adres aplikacji do `ALLOWED_ORIGINS` w `api/wrangler.toml` i ponownie wdraża Workera;
+6. sprawdza API, aplikację, manifest i service worker, a na końcu wypisuje adres, np. `https://krazek.pages.dev` (jeśli nazwa jest zajęta, Cloudflare doda końcówkę, np. `krazek-7xk.pages.dev`).
+
+Kolejne wdrożenia (np. po zmianach): znowu `npm run deploy` — każdy krok można bezpiecznie powtórzyć.
+
+### 5.3 Na iPhonie
+
+1. Otwórz w Safari adres wypisany przez skrypt (np. wyślij go sobie mailem lub przez AirDrop).
+2. **Udostępnij** (kwadrat ze strzałką) → **Do ekranu początkowego** → **Dodaj**.
+3. Uruchom Krążka z ikony — otworzy się na pełnym ekranie, bez pasków Safari.
+4. Przy pierwszym skanie zezwól na dostęp do aparatu.
+5. Twoja kolekcja: zapisz plik `Collection Export … .csv` w aplikacji Pliki (np. iCloud Drive) → w Krążku: Ustawienia → **Importuj kolekcję z pliku CSV** → **Uzupełnij teraz** (okładki i tracklisty dla 243 wydań pobierają się ok. 4–5 minut). Potem zrób **kopię zapasową (JSON)**.
+6. Sprawdź offline: włącz tryb samolotowy → kolekcja nadal się otwiera.
+
+Dane na iPhonie są niezależne od tych z `localhost` na komputerze — stąd ponowny import CSV (albo przywrócenie kopii JSON zrobionej na komputerze).
+
+### 5.4 Ręcznie (gdyby skrypt nie zadziałał)
+
+```bash
+npx wrangler login
+cd api
+npx wrangler deploy                      # zapisz adres https://krazek-api.<subdomena>.workers.dev
+npx wrangler secret put DISCOGS_TOKEN
+npx wrangler secret put ANTHROPIC_API_KEY   # opcjonalnie
+cd ..
+npx wrangler pages project create krazek --production-branch main
+# PowerShell:
+$env:VITE_API_URL="https://krazek-api.<subdomena>.workers.dev"; npm run pages:deploy
+```
+
+Potem dopisz `https://krazek.pages.dev,https://*.krazek.pages.dev` (Twój adres Pages) do `ALLOWED_ORIGINS` w `api/wrangler.toml` i w katalogu `api` uruchom `npx wrangler deploy`.
+
+Opcjonalny cache odpowiedzi Discogs na `*.workers.dev`: `npx wrangler kv namespace create CACHE_KV`, wklej zwrócone id do sekcji `kv_namespaces` w `api/wrangler.toml` i wdroż ponownie. Dla jednej osoby nie jest potrzebny.
+
+### 5.5 Weryfikacja w przeglądarce na komputerze
+
+Chrome → otwórz adres aplikacji → DevTools → Application: **Manifest** bez błędów, **Service workers** = activated.
 
 ## 6. Koszty
 
@@ -132,6 +156,8 @@ Otwórz w Safari na iPhonie wyświetlony adres `https://….trycloudflare.com`. 
 | „Serwer nie przyjmuje połączeń z tej domeny” | Adres frontendu nie jest w `ALLOWED_ORIGINS` (punkt 5.4). |
 | „Serwer nie jest skonfigurowany (brak klucza API)” | Brak sekretu `DISCOGS_TOKEN` lub `ANTHROPIC_API_KEY` (punkt 5.2; lokalnie: `api/.dev.vars`). „Sprawdź połączenie” w Ustawieniach pokazuje, którego brakuje. |
 | `npm run dev:full`: „Missing api/.dev.vars with DISCOGS_TOKEN” | Utwórz `api/.dev.vars` z tokenem (punkt 3) albo użyj trybu demo: `npm run dev`. |
+| `npm run deploy`: „Nie jesteś zalogowany” / błąd logowania | Uruchom ponownie i dokończ logowanie w przeglądarce; w razie problemów `npx wrangler logout`, potem `npm run deploy`. |
+| `npm run deploy`: „Could not automatically register … workers.dev subdomain” | Wejdź na dash.cloudflare.com → Workers & Pages, wybierz subdomenę `workers.dev`, potem ponów `npm run deploy`. |
 | Port 5173 lub 8787 zajęty | Zamknij poprzednio uruchomiony serwer (`Ctrl+C` w jego oknie) i uruchom ponownie. |
 | „Aparat wymaga HTTPS” | Otwórz aplikację przez `https://` (wdrożenie lub tunel z punktu 4). |
 | „Brak dostępu do aparatu” na iPhonie | Ustawienia → Aplikacje → Safari → Aparat → Zezwalaj; aplikację z ekranu początkowego zamknij i otwórz ponownie. |

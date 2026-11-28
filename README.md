@@ -26,7 +26,9 @@ cp api/.dev.vars.example api/.dev.vars   # Windows: copy api\.dev.vars.example a
 npm run dev:full     # Worker :8787 + aplikacja :5173
 ```
 
-Szczegóły, Windows i test na iPhonie — [DEPLOY.md](DEPLOY.md).
+Wersja na iPhone'a (wdrożenie na Cloudflare): `npm run deploy`, potem w Safari „Do ekranu początkowego”.
+
+Szczegóły, Windows i iPhone — [DEPLOY.md](DEPLOY.md).
 
 ## Polecenia
 
@@ -41,6 +43,7 @@ Szczegóły, Windows i test na iPhonie — [DEPLOY.md](DEPLOY.md).
 | `npm test` | Vitest (frontend + Worker) |
 | `npm run e2e` | Playwright (build + podgląd + testy) |
 | `npm run check` | wszystko powyżej po kolei |
+| `npm run deploy` | **pełne wdrożenie na Cloudflare jednym poleceniem** (logowanie, Worker, sekrety, Pages, CORS, sprawdzenie) |
 | `npm run pages:deploy` | build i wdrożenie frontendu na Cloudflare Pages |
 | `npm run api:deploy` | wdrożenie Workera |
 

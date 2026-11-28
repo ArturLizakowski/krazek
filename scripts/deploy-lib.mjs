@@ -1,0 +1,85 @@
+/**
+ * Pure helpers for scripts/deploy.mjs (kept separate so they can be unit-tested).
+ */
+
+/** Parses a .dev.vars / .env file: KEY=value lines, # comments, optional quotes. */
+export function parseDotenv(text) {
+  const vars = {}
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/)
+    if (!match) continue
+    vars[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2')
+  }
+  return vars
+}
+
+/** The secrets the Worker needs, taken from .dev.vars; empty values are left out. */
+export function pickSecrets(vars) {
+  const secrets = {}
+  for (const key of ['DISCOGS_TOKEN', 'ANTHROPIC_API_KEY']) {
+    if (vars[key]) secrets[key] = vars[key]
+  }
+  return secrets
+}
+
+/** Parses a wrangler output file (one JSON object per line); ignores broken lines. */
+export function parseWranglerOutput(text) {
+  return text
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .flatMap((line) => {
+      try {
+        return [JSON.parse(line)]
+      } catch {
+        return []
+      }
+    })
+}
+
+/** https URL of the Worker on workers.dev, from `wrangler deploy` output entries or plain log text. */
+export function findWorkerUrl(entries, logText = '') {
+  for (const entry of [...entries].reverse()) {
+    if (entry.type !== 'deploy' || !Array.isArray(entry.targets)) continue
+    const host = entry.targets.find((t) => typeof t === 'string' && /\.workers\.dev$/.test(t.replace(/^https?:\/\//, '')))
+    if (host) return `https://${host.replace(/^https?:\/\//, '')}`
+  }
+  const match = logText.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i)
+  return match ? match[0] : null
+}
+
+/** URL of a Pages deployment, from `wrangler pages deploy` output entries or plain log text. */
+export function findPagesDeploymentUrl(entries, logText = '') {
+  for (const entry of [...entries].reverse()) {
+    if ((entry.type === 'pages-deploy-detailed' || entry.type === 'pages-deploy') && entry.url) return entry.url
+  }
+  const match = logText.match(/https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.pages\.dev/i)
+  return match ? match[0] : null
+}
+
+/**
+ * Production hostname of a Pages project from one of its deployment URLs:
+ * https://3f2a1b.krazek.pages.dev -> krazek.pages.dev (also for aliases like main.krazek.pages.dev).
+ */
+export function pagesProductionHost(deploymentUrl) {
+  const host = new URL(deploymentUrl).hostname
+  const parts = host.split('.')
+  // <deployment>.<project>.pages.dev
+  return parts.length > 3 ? parts.slice(-3).join('.') : host
+}
+
+/**
+ * Adds the Pages origins (production + preview deployments) to ALLOWED_ORIGINS in wrangler.toml.
+ * Keeps existing entries and does not duplicate. Returns the new file text.
+ */
+export function withAllowedOrigins(tomlText, pagesHost) {
+  const wanted = [`https://${pagesHost}`, `https://*.${pagesHost}`]
+  const re = /^(ALLOWED_ORIGINS\s*=\s*")([^"]*)(")/m
+  const match = tomlText.match(re)
+  if (!match) throw new Error('ALLOWED_ORIGINS not found in wrangler.toml')
+  const current = match[2]
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const merged = [...current, ...wanted.filter((o) => !current.includes(o))]
+  return tomlText.replace(re, `$1${merged.join(',')}$3`)
+}

@@ -100,7 +100,15 @@
 - Backend: wyszukiwanie po kodzie próbuje dodatkowo zapisu ze spacjami (jak na okładce, np. `5 902898 173314`), a na końcu wyszukiwania tekstowego z filtrem dokładnego dopasowania kodu — więcej trafień dla płyt, których kod w Discogs wpisano niestandardowo.
 - Testy: Vitest 69 + Worker 36 ✅, Playwright 92 ✅ (2 pominięte celowo).
 
+## Etap 9 — wdrożenie jednym poleceniem ✅ przygotowane, czeka na Twoje uruchomienie (2026-11-28)
+
+- `npm run deploy` (`scripts/deploy.mjs`, Windows/macOS/Linux): logowanie do Cloudflare (przeglądarka), wybór konta, Worker, sekrety z `api/.dev.vars` (`wrangler secret bulk`, tylko niepuste), build z adresem Workera, projekt i wdrożenie Pages, dopisanie domeny Pages do `ALLOWED_ORIGINS` i ponowne wdrożenie Workera, sprawdzenie `/health` (z nagłówkiem `Origin`), strony, manifestu (`display: standalone`) i `sw.js`; na końcu adres i kroki dla iPhone'a.
+- Adresy odczytywane z pliku wyjściowego wranglera (`WRANGLER_OUTPUT_FILE_PATH`, wpisy `deploy` i `pages-deploy-detailed`), z zapasowym odczytem z tekstu; domena produkcyjna Pages wyliczana z adresu wdrożenia (działa też, gdy nazwa `krazek` jest zajęta).
+- Sprawdzone w symulacji z atrapą wranglera: kolejność kroków, konto przekazane do wszystkich poleceń, tylko niepuste sekrety, adres Workera w zbudowanej aplikacji, jednokrotna zmiana `ALLOWED_ORIGINS`, ponowne uruchomienie bez błędów. Prawdziwego wdrożenia nie da się wykonać z tego środowiska (brak dostępu do api.cloudflare.com, logowanie wymaga Twojej przeglądarki).
+- `DEPLOY.md` §5: wersja na iPhone'a krok po kroku, ręczne wdrożenie jako plan B, nowe pozycje w rozwiązywaniu problemów.
+- Testy: Vitest 73 (w tym 4 dla pomocników wdrożenia) + Worker 36 ✅, Playwright 92 ✅.
+
 ## Do zrobienia
 
 - [ ] Uruchomienie u Ciebie na Windows (`npm install`, `npm run dev` / `npm run dev:full`) i testy WebKit (`npx playwright install chromium webkit`, `npm run check`)
-- [ ] Etap 9 — wdrożenie na Cloudflare (logowanie + klucze) i test na fizycznym iPhonie
+- [ ] `npm run deploy` u Ciebie (logowanie do Cloudflare w przeglądarce) i test na fizycznym iPhonie
