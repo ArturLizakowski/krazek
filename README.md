@@ -18,13 +18,22 @@ npm install          # instaluje też backend (npm workspaces)
 npm run dev          # http://localhost:5173 — tryb demo z danymi przykładowymi
 ```
 
-Z prawdziwym backendem i na iPhonie — patrz [DEPLOY.md](DEPLOY.md).
+Z prawdziwymi danymi z Discogs (frontend + Worker jednym poleceniem):
+
+```bash
+cp api/.dev.vars.example api/.dev.vars   # Windows: copy api\.dev.vars.example api\.dev.vars
+# wpisz DISCOGS_TOKEN (i opcjonalnie ANTHROPIC_API_KEY) w api/.dev.vars
+npm run dev:full     # Worker :8787 + aplikacja :5173
+```
+
+Szczegóły, Windows i test na iPhonie — [DEPLOY.md](DEPLOY.md).
 
 ## Polecenia
 
 | Polecenie | Co robi |
 |---|---|
-| `npm run dev` | serwer deweloperski (bez service workera) |
+| `npm run dev` | serwer deweloperski (bez service workera), tryb demo |
+| `npm run dev:full` | Worker + serwer deweloperski razem, z prawdziwym Discogs (wymaga `api/.dev.vars`) |
 | `npm run build` / `npm run preview` | build produkcyjny / podgląd na :4173 (z service workerem) |
 | `npm run api:dev` | Worker lokalnie na :8787 (wymaga `api/.dev.vars`) |
 | `npm run typecheck` | TypeScript (frontend + Worker) |

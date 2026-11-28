@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "node scripts/dev-full.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint --deny-warnings src shared e2e api/src api/test",
     "preview": "vite preview",
@@ -49,5 +50,8 @@
   },
   "workspaces": [
     "api"
-  ]
+  ],
+  "engines": {
+    "node": ">=20.19"
+  }
 }

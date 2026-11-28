@@ -16,7 +16,11 @@ async function route(request: Request, env: Env, path: string, url: URL, deps: D
 
   if (path === '/health') {
     if (method !== 'GET') throw new HttpError(405, 'bad_request', 'Method not allowed')
-    const body: HealthResponse = { status: 'ok', version: API_VERSION }
+    const body: HealthResponse = {
+      status: 'ok',
+      version: API_VERSION,
+      services: { discogs: Boolean(env.DISCOGS_TOKEN), vision: Boolean(env.ANTHROPIC_API_KEY) },
+    }
     return json(body, { headers: { 'Cache-Control': 'no-store' } })
   }
 

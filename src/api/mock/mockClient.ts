@@ -98,7 +98,7 @@ export class MockApiClient implements ApiClient {
 
   async health(options?: RequestOptions): Promise<HealthResponse> {
     await delay(this.latencyMs / 3, options?.signal)
-    return { status: 'ok', version: 'mock' }
+    return { status: 'ok', version: 'mock', services: { discogs: true, vision: true } }
   }
 
   async search(params: SearchParams, options?: RequestOptions): Promise<SearchResponse> {

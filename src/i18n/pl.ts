@@ -327,6 +327,8 @@ export const pl = {
   'settings.test': 'Sprawdź połączenie',
   'settings.test.ok': 'Serwer działa (wersja {version}).',
   'settings.test.fail': 'Brak połączenia: {message}',
+  'settings.test.noDiscogs': 'Na serwerze brakuje tokenu Discogs (DISCOGS_TOKEN) — wyszukiwanie nie zadziała.',
+  'settings.test.noVision': 'Na serwerze brakuje klucza Anthropic (ANTHROPIC_API_KEY) — rozpoznawanie okładek nie zadziała.',
   'settings.install': 'Instalacja',
   'settings.install.open': 'Dodaj do ekranu początkowego',
   'settings.install.installed': 'Aplikacja jest zainstalowana.',

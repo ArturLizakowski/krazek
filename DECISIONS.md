@@ -46,5 +46,9 @@ Format: data · decyzja · powód.
 ## Testy i środowisko
 
 - **2026-11-28 · WebKit w Playwright niedostępny w środowisku budowania.** Pobranie przeglądarki WebKit blokuje allowlista sieci (`playwright.download.prss.microsoft.com`, `cdn.playwright.dev`). Projekt `webkit` jest skonfigurowany i uruchomisz go lokalnie po `npx playwright install webkit`. Zastępczo testy biegną też w projekcie `mobile-chromium` (viewport telefonu, dotyk). Ostateczna weryfikacja Safari: test na fizycznym iPhonie.
+- **2026-11-28 · WebKit — ponowna próba (sesja „działanie lokalne”).** `playwright install webkit` nadal kończy się 403 z allowlisty. Testy WebKit uruchomisz na Windows (Playwright obsługuje tam WebKit bez dodatkowych pakietów systemowych).
+- **2026-11-28 · `npm run dev:full` jako własny skrypt Node (`scripts/dev-full.mjs`) zamiast pakietu `concurrently`.** Zero nowych zależności; `shell: true` jest wymagane do uruchomienia `npm.cmd` na Windows (Node ≥ 20.12), drzewo procesów zatrzymywane przez `taskkill /T` (Windows) lub grupę procesów (macOS/Linux).
+- **2026-11-28 · `/health` podaje `services: { discogs, vision }`.** Tylko informacja, czy klucz jest ustawiony — nigdy jego wartość. Najczęstszy problem przy uruchomieniu lokalnym to brak `api/.dev.vars`; teraz widać go w Ustawieniach zamiast ogólnego błędu przy pierwszym wyszukiwaniu.
+- **2026-11-28 · `engines.node >= 20.19` w `package.json`.** Minimalna wersja wymagana przez Vite 8; `npm install` ostrzeże przy starszym Node.
 - **2026-11-28 · E2E na buildzie produkcyjnym (`vite preview`) w trybie demo.** Testuje prawdziwy service worker i manifest.
 - **2026-11-28 · Fałszywa kamera Chromium:** `global-setup` generuje wideo Y4M z kodem EAN-13 (5902898173314, Kali – V8T z danych demo); Chromium odtwarza je jako obraz z kamery.

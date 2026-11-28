@@ -82,7 +82,18 @@
 - `wrangler deploy --dry-run` przechodzi; samo wdrożenie wymaga Twojego logowania do Cloudflare oraz kluczy Discogs i Anthropic.
 - Środowisko budowania nie ma dostępu do api.discogs.com ani api.anthropic.com — integracja jest pokryta testami na realistycznych odpowiedziach; prawdziwe klucze sprawdzimy przy wdrożeniu.
 
+## Działanie lokalne ✅ (2026-11-28)
+
+- Sprawdzone środowisko: Node 22.23, npm 10.9, Git 2.43, Wrangler 4.169 (w projekcie), Playwright 1.63 z Chromium. WebKit nadal niedostępny — pobieranie blokuje allowlista sieci (403), patrz DECISIONS.md.
+- `npm run dev:full` — jedno polecenie uruchamia Worker (:8787) i aplikację (:5173) skierowaną na ten Worker; działa na macOS, Linuksie i Windows, `Ctrl+C` zatrzymuje oba procesy. Bez `api/.dev.vars` z `DISCOGS_TOKEN` wyświetla instrukcję zamiast startować.
+- `/health` zwraca, które klucze ma serwer (`services.discogs`, `services.vision`, bez wartości); „Sprawdź połączenie” w Ustawieniach ostrzega o brakującym kluczu.
+- Uzupełnianie danych zatrzymuje się od razu, gdy serwer nie ma tokenu Discogs (zamiast liczyć 243 błędy).
+- Import prawdziwego pliku „Collection Export Mon Sep 07 2026.csv” sprawdzony: 272 egzemplarze, 243 wydania, 0 błędów, ponowny import nic nie dubluje (test jednorazowy, plik nie trafił do repozytorium).
+- Lokalny test w przeglądarce: aplikacja w trybie „Serwer: http://localhost:8787”, test połączenia, CORS (obcy origin → 403), zatrzymanie obu procesów.
+- `DEPLOY.md`: uruchomienie z backendem jednym poleceniem, instrukcja dla Windows krok po kroku, import Twojej kolekcji lokalnie, nowe pozycje w rozwiązywaniu problemów.
+- Testy: Vitest 68 + Worker 35 ✅, Playwright 90 ✅ (chromium + mobile-chromium, 2 pominięte celowo).
+
 ## Do zrobienia
 
+- [ ] Uruchomienie u Ciebie na Windows (`npm install`, `npm run dev` / `npm run dev:full`) i testy WebKit (`npx playwright install chromium webkit`, `npm run check`)
 - [ ] Etap 9 — wdrożenie na Cloudflare (logowanie + klucze) i test na fizycznym iPhonie
-- [ ] Testy e2e w WebKit lokalnie (`npx playwright install webkit`)

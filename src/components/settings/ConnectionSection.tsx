@@ -19,7 +19,9 @@ export function ConnectionSection() {
   const { settings, update } = useSettings()
   const [draft, setDraft] = useState(settings.apiUrl)
   const [invalid, setInvalid] = useState(false)
-  const [test, setTest] = useState<{ state: 'idle' | 'running' } | { state: 'ok' | 'fail'; message: string }>({
+  const [test, setTest] = useState<
+    { state: 'idle' | 'running' } | { state: 'ok' | 'fail'; message: string; warnings?: string[] }
+  >({
     state: 'idle',
   })
 
@@ -39,7 +41,11 @@ export function ConnectionSection() {
     setTest({ state: 'running' })
     try {
       const health = await api.health()
-      setTest({ state: 'ok', message: t('settings.test.ok', { version: health.version }) })
+      const warnings: string[] = []
+      // Older servers do not report `services`; treat that as "unknown" rather than missing.
+      if (health.services?.discogs === false) warnings.push(t('settings.test.noDiscogs'))
+      if (health.services?.vision === false) warnings.push(t('settings.test.noVision'))
+      setTest({ state: 'ok', message: t('settings.test.ok', { version: health.version }), warnings })
     } catch (error) {
       setTest({ state: 'fail', message: t('settings.test.fail', { message: describeApiError(t, error) }) })
     }
@@ -85,9 +91,15 @@ export function ConnectionSection() {
           {t('settings.test')}
         </button>
         {(test.state === 'ok' || test.state === 'fail') && (
-          <p role="status" className={`text-sm ${test.state === 'ok' ? 'text-success' : 'text-danger'}`}>
-            {test.message}
-          </p>
+          <div role="status" className="space-y-1 text-sm">
+            <p className={test.state === 'ok' ? 'text-success' : 'text-danger'}>{test.message}</p>
+            {test.state === 'ok' &&
+              test.warnings?.map((warning) => (
+                <p key={warning} className="text-danger" data-testid="api-warning">
+                  {warning}
+                </p>
+              ))}
+          </div>
         )}
       </div>
     </section>

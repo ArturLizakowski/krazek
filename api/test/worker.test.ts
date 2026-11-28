@@ -33,8 +33,17 @@ describe('routing and CORS', () => {
   it('answers /health with the API version', async () => {
     const res = await call(request('/health'), discogsOnly())
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ status: 'ok', version: '0.1.0' })
+    expect(await res.json()).toEqual({ status: 'ok', version: '0.1.0', services: { discogs: true, vision: true } })
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN)
+  })
+
+  it('reports missing credentials in /health without exposing them', async () => {
+    const res = await call(request('/health'), discogsOnly(), {
+      env: { ...env, DISCOGS_TOKEN: '', ANTHROPIC_API_KEY: '' },
+    })
+    const body = await res.json()
+    expect(body).toMatchObject({ services: { discogs: false, vision: false } })
+    expect(JSON.stringify(body)).not.toContain('test-key')
   })
 
   it('accepts the /api prefix', async () => {

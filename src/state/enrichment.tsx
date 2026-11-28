@@ -77,7 +77,12 @@ export function EnrichmentProvider({ children }: { children: ReactNode }) {
             await sleep((error.retryAfter ?? 60) * 1000, controller.signal)
             continue
           }
-          if (error instanceof ApiError && (error.code === 'offline' || error.code === 'network')) {
+          // Stop the whole run when every next request would fail the same way
+          // (no network, or the server has no Discogs token configured).
+          if (
+            error instanceof ApiError &&
+            (error.code === 'offline' || error.code === 'network' || error.code === 'not_configured')
+          ) {
             controller.abort()
             break
           }

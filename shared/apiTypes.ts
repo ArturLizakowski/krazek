@@ -109,6 +109,13 @@ export interface IdentifyResponse {
 export interface HealthResponse {
   status: 'ok'
   version: string
+  /** Which upstream credentials the server has (never the values themselves). */
+  services: {
+    /** DISCOGS_TOKEN is set: search, release details and prices work. */
+    discogs: boolean
+    /** ANTHROPIC_API_KEY is set: cover recognition (/identify) works. */
+    vision: boolean
+  }
 }
 
 export type ApiErrorCode =

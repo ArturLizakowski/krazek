@@ -329,6 +329,8 @@ export const en: Record<MessageKey, string> = {
   'settings.test': 'Test connection',
   'settings.test.ok': 'The server works (version {version}).',
   'settings.test.fail': 'No connection: {message}',
+  'settings.test.noDiscogs': 'The server has no Discogs token (DISCOGS_TOKEN) — search will not work.',
+  'settings.test.noVision': 'The server has no Anthropic key (ANTHROPIC_API_KEY) — cover recognition will not work.',
   'settings.install': 'Install',
   'settings.install.open': 'Add to Home Screen',
   'settings.install.installed': 'The app is installed.',
