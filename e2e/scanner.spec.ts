@@ -1,0 +1,66 @@
+import { expect, test } from './fixtures'
+
+test.describe('barcode scanner', () => {
+  test('reads an EAN-13 from the (fake) camera and opens the release', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright WebKit has no fake camera')
+    await page.goto('/scan')
+    await page.getByRole('button', { name: 'Włącz aparat' }).click()
+    await expect(page.getByTestId('scan-status')).toContainText(/Szukam kodu|Przygotowuję|Znaleziono/)
+    // Single Discogs match → straight to the release page.
+    await expect(page).toHaveURL(/\/release\/24909491/, { timeout: 20_000 })
+  })
+
+  test('remembers the camera permission and starts automatically next time', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright WebKit has no fake camera')
+    await page.goto('/scan')
+    await page.getByRole('button', { name: 'Włącz aparat' }).click()
+    await expect(page).toHaveURL(/\/release\//, { timeout: 20_000 })
+    await page.goto('/scan')
+    await expect(page).toHaveURL(/\/release\//, { timeout: 20_000 })
+  })
+
+  test('shows a clear message and manual entry when camera access is denied', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: {
+          getUserMedia: () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError')),
+        },
+      })
+    })
+    await page.goto('/scan')
+    await page.getByRole('button', { name: 'Włącz aparat' }).click()
+    await expect(page.getByText('Brak dostępu do aparatu')).toBeVisible()
+    await expect(page.getByLabel('Kod kreskowy (EAN lub UPC)')).toBeVisible()
+  })
+
+  test('validates a manually entered barcode and looks it up', async ({ page }) => {
+    await page.goto('/scan')
+    await page.getByRole('button', { name: 'Wpisz kod ręcznie' }).click()
+    const input = page.getByLabel('Kod kreskowy (EAN lub UPC)')
+    await input.fill('5902898173315')
+    await page.getByRole('button', { name: 'Szukaj kodu' }).click()
+    await expect(page.getByRole('alert')).toContainText('To nie jest poprawny kod')
+    await input.fill('5 902898 173314')
+    await page.getByRole('button', { name: 'Szukaj kodu' }).click()
+    await expect(page).toHaveURL(/\/release\/24909491/)
+  })
+
+  test('offers alternatives when the barcode is unknown', async ({ page }) => {
+    await page.goto('/scan/results?barcode=5901234123457')
+    await expect(page.getByText('Nie znaleziono wydania')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Zrób zdjęcie okładki' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Szukaj ręcznie' })).toBeVisible()
+  })
+
+  test('shows the offline state when there is no network', async ({ page, context }) => {
+    await page.goto('/scan')
+    await context.setOffline(true)
+    await expect(page.getByTestId('offline-banner')).toBeVisible()
+    await page.getByRole('button', { name: 'Wpisz kod ręcznie' }).click()
+    await page.getByLabel('Kod kreskowy (EAN lub UPC)').fill('5902898173314')
+    await page.getByRole('button', { name: 'Szukaj kodu' }).click()
+    await expect(page.getByText('Brak połączenia', { exact: true })).toBeVisible()
+    await context.setOffline(false)
+  })
+})

@@ -28,9 +28,17 @@
 - Sekrety tylko w `wrangler secret` / `.dev.vars` (szablon `.dev.vars.example`).
 - Testy Worker: 34 ✅; `wrangler deploy --dry-run` ✅; lokalny `wrangler dev` odpowiada poprawnie (health, 503 bez tokenu, 403 dla obcego originu).
 
+## Etap 4 — skaner kodów EAN-13/UPC-A ✅ (2026-11-28)
+
+- Kamera: `getUserMedia` (`facingMode: environment`), stany: uruchamianie, aktywna, brak zgody (z instrukcją dla iPhone'a), brak aparatu, brak HTTPS, błąd; zwalnianie aparatu po ukryciu karty; latarka tam, gdzie przeglądarka ją obsługuje.
+- Detekcja: natywny `BarcodeDetector`, jeśli obsługuje EAN-13; w przeciwnym razie `barcode-detector` + zxing-wasm (plik WASM serwowany z własnej domeny i w cache service workera — skaner działa offline).
+- Akceptacja kodu: poprawna suma kontrolna + ten sam kod w 2 klatkach; wibracja (Android).
+- Ręczne wpisanie kodu z walidacją; po udanej zgodzie skaner startuje sam przy kolejnej wizycie.
+- Wyniki dla kodu: dopasowania lokalne („Masz już w kolekcji”), kandydaci z Discogs, 1 wynik → od razu wydanie, 0 → zdjęcie okładki / ręczne wyszukiwanie, offline, błąd z ponowieniem.
+- Testy: Vitest 41 ✅, Playwright 26 ✅ — w tym odczyt kodu z fałszywej kamery Chromium przez zxing-wasm.
+
 ## Do zrobienia
 
-- [ ] Etap 4 — skaner kodów
 - [ ] Etap 5 — zdjęcie okładki + ręczne wyszukiwanie
 - [ ] Etap 6 — szczegóły wydania + dodawanie
 - [ ] Etap 7 — kolekcja, lista życzeń, eksport/import
