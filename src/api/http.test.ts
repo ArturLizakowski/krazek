@@ -97,3 +97,23 @@ describe('describeApiError', () => {
     expect(describeApiError(t, new Error('boom'))).toBe('Wystąpił nieoczekiwany błąd.')
   })
 })
+
+describe('resolveApiBaseUrl', () => {
+  it('prefers the saved address, then the build-time one, else demo mode', async () => {
+    const { resolveApiBaseUrl } = await import('./index')
+    expect(resolveApiBaseUrl('https://krazek-api.example.workers.dev/', 'https://other.example')).toBe(
+      'https://krazek-api.example.workers.dev',
+    )
+    expect(resolveApiBaseUrl('', 'https://other.example')).toBe('https://other.example')
+    expect(resolveApiBaseUrl('', '')).toBe('')
+  })
+
+  it('ignores a Discogs address saved by mistake', async () => {
+    const { resolveApiBaseUrl } = await import('./index')
+    expect(resolveApiBaseUrl('https://api.discogs.com/oauth/identity', '')).toBe('')
+    expect(resolveApiBaseUrl('https://api.discogs.com', 'https://krazek-api.example.workers.dev')).toBe(
+      'https://krazek-api.example.workers.dev',
+    )
+    expect(resolveApiBaseUrl('https://notdiscogs.com.example.org', '')).toBe('https://notdiscogs.com.example.org')
+  })
+})

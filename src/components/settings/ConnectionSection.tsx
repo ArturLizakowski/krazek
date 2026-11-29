@@ -4,6 +4,15 @@ import { useApi } from '../../state/api'
 import { useT } from '../../state/i18n'
 import { useSettings } from '../../state/settings'
 
+/** The field expects the address of our own Worker, not Discogs itself (a common mix-up). */
+function isDiscogsUrl(value: string): boolean {
+  try {
+    return /(^|\.)discogs\.com$/i.test(new URL(value).hostname)
+  } catch {
+    return /discogs\.com/i.test(value)
+  }
+}
+
 function isValidUrl(value: string): boolean {
   try {
     const url = new URL(value)
@@ -18,7 +27,7 @@ export function ConnectionSection() {
   const api = useApi()
   const { settings, update } = useSettings()
   const [draft, setDraft] = useState(settings.apiUrl)
-  const [invalid, setInvalid] = useState(false)
+  const [invalid, setInvalid] = useState<false | 'format' | 'discogs'>(false)
   const [test, setTest] = useState<
     { state: 'idle' | 'running' } | { state: 'ok' | 'fail'; message: string; warnings?: string[] }
   >({
@@ -28,8 +37,12 @@ export function ConnectionSection() {
   const save = (event: FormEvent) => {
     event.preventDefault()
     const value = draft.trim()
+    if (value && isDiscogsUrl(value)) {
+      setInvalid('discogs')
+      return
+    }
     if (value && !isValidUrl(value)) {
-      setInvalid(true)
+      setInvalid('format')
       return
     }
     setInvalid(false)
@@ -85,7 +98,7 @@ export function ConnectionSection() {
             spellCheck={false}
             placeholder="https://krazek-api.example.workers.dev"
             value={draft}
-            aria-invalid={invalid}
+            aria-invalid={invalid !== false}
             aria-describedby="api-url-hint"
             onChange={(e) => setDraft(e.target.value)}
           />
@@ -94,7 +107,11 @@ export function ConnectionSection() {
           </button>
         </div>
         <p id="api-url-hint" className={`text-sm ${invalid ? 'text-danger' : 'text-muted'}`}>
-          {invalid ? t('settings.apiUrl.invalid') : t('settings.apiUrl.hint')}
+          {invalid === 'discogs'
+            ? t('settings.apiUrl.discogs')
+            : invalid
+              ? t('settings.apiUrl.invalid')
+              : t('settings.apiUrl.hint')}
         </p>
       </form>
       <div className="flex flex-wrap items-center gap-3">

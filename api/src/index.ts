@@ -5,6 +5,7 @@ import { API_VERSION, type Env } from './env'
 import { handleIdentify, handleRelease, handleSearch, type Deps } from './handlers'
 import { errorResponse, HttpError, json } from './http'
 import { enforceLimits, limitersFromEnv, type Limiters } from './rateLimit'
+import { cleanDiscogsToken } from '../../shared/discogsToken'
 
 export interface HandleOptions {
   deps?: Partial<Deps>
@@ -19,7 +20,7 @@ async function route(request: Request, env: Env, path: string, url: URL, deps: D
     const body: HealthResponse = {
       status: 'ok',
       version: API_VERSION,
-      services: { discogs: Boolean(env.DISCOGS_TOKEN), vision: Boolean(env.ANTHROPIC_API_KEY) },
+      services: { discogs: Boolean(cleanDiscogsToken(env.DISCOGS_TOKEN)), vision: Boolean(env.ANTHROPIC_API_KEY) },
     }
     return json(body, { headers: { 'Cache-Control': 'no-store' } })
   }

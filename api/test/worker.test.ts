@@ -37,6 +37,20 @@ describe('routing and CORS', () => {
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN)
   })
 
+  it('accepts a token pasted as the whole curl example from Discogs', async () => {
+    const seen: string[] = []
+    const fetchImpl = mockFetch((_url, init) => {
+      seen.push(new Headers(init?.headers).get('Authorization') ?? '')
+      return jsonResponse(searchResponse([searchHit()]))
+    })
+    const pasted = 'curl https://api.discogs.com/oauth/identity -H "Authorization: Discogs token=AbC123xyz"'
+    const res = await call(request('/search?q=kali'), fetchImpl, { env: { ...env, DISCOGS_TOKEN: pasted } })
+    expect(res.status).toBe(200)
+    expect(seen[0]).toBe('Discogs token=AbC123xyz')
+    const health = await call(request('/health'), fetchImpl, { env: { ...env, DISCOGS_TOKEN: 'YOUR_TOKEN' } })
+    expect(await health.json()).toMatchObject({ services: { discogs: false } })
+  })
+
   it('reports missing credentials in /health without exposing them', async () => {
     const res = await call(request('/health'), discogsOnly(), {
       env: { ...env, DISCOGS_TOKEN: '', ANTHROPIC_API_KEY: '' },

@@ -13,9 +13,9 @@ import {
 
 describe('deploy helpers', () => {
   it('reads .dev.vars and keeps only non-empty Worker secrets', () => {
-    const vars = parseDotenv('# comment\r\nDISCOGS_TOKEN="abc 123"\nANTHROPIC_API_KEY=\nOTHER=x\n')
-    expect(vars).toEqual({ DISCOGS_TOKEN: 'abc 123', ANTHROPIC_API_KEY: '', OTHER: 'x' })
-    expect(pickSecrets(vars)).toEqual({ DISCOGS_TOKEN: 'abc 123' })
+    const vars = parseDotenv('# comment\r\nDISCOGS_TOKEN="abc123"\nANTHROPIC_API_KEY=\nOTHER=x\n')
+    expect(vars).toEqual({ DISCOGS_TOKEN: 'abc123', ANTHROPIC_API_KEY: '', OTHER: 'x' })
+    expect(pickSecrets(vars)).toEqual({ DISCOGS_TOKEN: 'abc123' })
   })
 
   it('finds the workers.dev URL in wrangler output entries, then in plain text', () => {
@@ -71,5 +71,11 @@ describe('deploy helpers', () => {
     const once = withOrigins(toml, ['https://arturlizakowski.github.io'])
     expect(once).toBe('ALLOWED_ORIGINS = "http://localhost:5173,https://arturlizakowski.github.io"\n')
     expect(withOrigins(once, ['https://arturlizakowski.github.io'])).toBe(once)
+  })
+
+  it('takes the bare Discogs token out of a pasted curl example', () => {
+    const vars = parseDotenv('DISCOGS_TOKEN=curl https://api.discogs.com/oauth/identity -H "Authorization: Discogs token=AbC123"\n')
+    expect(pickSecrets(vars)).toEqual({ DISCOGS_TOKEN: 'AbC123' })
+    expect(pickSecrets(parseDotenv('DISCOGS_TOKEN=YOUR_TOKEN\n'))).toEqual({})
   })
 })

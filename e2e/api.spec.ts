@@ -24,4 +24,12 @@ test.describe('API layer', () => {
     await page.getByRole('button', { name: 'Zapisz' }).click()
     await expect(page.getByText('Podaj pełny adres zaczynający się od https:// lub http://')).toBeVisible()
   })
+
+  test('explains that a Discogs address does not belong in the API field', async ({ page }) => {
+    await page.goto('/settings')
+    await page.getByLabel('Adres API').fill('https://api.discogs.com/oauth/identity')
+    await page.getByRole('button', { name: 'Zapisz' }).click()
+    await expect(page.getByText(/To adres Discogs/)).toBeVisible()
+    await expect(page.getByTestId('api-mode')).toContainText('Tryb demo')
+  })
 })

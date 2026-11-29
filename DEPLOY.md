@@ -198,6 +198,8 @@ Nie wrzucaj na GitHuba pliku `api/.dev.vars` ani swojego eksportu kolekcji — `
 |---|---|
 | „Serwer nie przyjmuje połączeń z tej domeny” | Adres frontendu nie jest w `ALLOWED_ORIGINS` (punkt 5.4). |
 | „Serwer nie jest skonfigurowany (brak klucza API)” | Brak sekretu `DISCOGS_TOKEN` lub `ANTHROPIC_API_KEY` (punkt 5.2; lokalnie: `api/.dev.vars`). „Sprawdź połączenie” w Ustawieniach pokazuje, którego brakuje. |
+| „Brak połączenia” po wpisaniu adresu Discogs (`https://api.discogs.com/…`) w polu **Adres API** | To pole jest na adres Twojego serwera Krążka (Workera), nie Discogs — zostaw je puste lokalnie z `npm run dev:full`. Token Discogs wklej do `api/.dev.vars`: tylko sam ciąg liter i cyfr z discogs.com/settings/developers („Your token”), bez przykładu `curl` i bez `Authorization:`. |
+| `npm run dev:full`: „DISCOGS_TOKEN in api/.dev.vars is not a token” | W pliku jest przykład `curl` albo `YOUR_TOKEN` zamiast tokenu — wklej sam token (jak wyżej). |
 | `npm run dev:full`: „Missing api/.dev.vars with DISCOGS_TOKEN” | Utwórz `api/.dev.vars` z tokenem (punkt 3) albo użyj trybu demo: `npm run dev`. |
 | `npm run deploy`: „Nie jesteś zalogowany” / błąd logowania | Uruchom ponownie i dokończ logowanie w przeglądarce; w razie problemów `npx wrangler logout`, potem `npm run deploy`. |
 | `npm run deploy`: „Could not automatically register … workers.dev subdomain” | Wejdź na dash.cloudflare.com → Workers & Pages, wybierz subdomenę `workers.dev`, potem ponów `npm run deploy`. |

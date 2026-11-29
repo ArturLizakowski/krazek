@@ -322,6 +322,7 @@ export const pl = {
   'settings.apiUrl': 'Adres API',
   'settings.apiUrl.hint': 'Zostaw puste, by użyć adresu z konfiguracji (albo trybu demo).',
   'settings.apiUrl.invalid': 'Podaj pełny adres zaczynający się od https:// lub http://',
+  'settings.apiUrl.discogs': 'To adres Discogs, a tu wpisuje się adres serwera Krążka (Workera, np. http://localhost:8787). Token Discogs wklej do pliku api/.dev.vars.',
   'settings.mode.mock': 'Tryb demo – wyniki są przykładowe, bez połączenia z Discogs.',
   'settings.demo.howTo': 'Żeby wyszukiwać prawdziwe płyty w Discogs:',
   'settings.demo.step1': 'Utwórz token: discogs.com → Settings → Developers → Generate new token.',

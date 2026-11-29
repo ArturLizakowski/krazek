@@ -13,12 +13,25 @@ export function parseDotenv(text) {
   return vars
 }
 
+/**
+ * Discogs token as people paste it (bare, `Discogs token=…` or the whole curl example from the
+ * Discogs developer page) -> the bare token, or '' for none / the YOUR_TOKEN placeholder.
+ * Same rules as shared/discogsToken.ts (used by the Worker).
+ */
+export function cleanDiscogsToken(raw) {
+  if (!raw) return ''
+  const fromHeader = raw.match(/token\s*=\s*([A-Za-z0-9_-]+)/i)
+  const token = (fromHeader ? fromHeader[1] : raw).trim().replace(/^(['"])(.*)\1$/, '$2').trim()
+  if (!token || /^your_?token$/i.test(token) || /\s/.test(token)) return ''
+  return token
+}
+
 /** The secrets the Worker needs, taken from .dev.vars; empty values are left out. */
 export function pickSecrets(vars) {
   const secrets = {}
-  for (const key of ['DISCOGS_TOKEN', 'ANTHROPIC_API_KEY']) {
-    if (vars[key]) secrets[key] = vars[key]
-  }
+  const discogs = cleanDiscogsToken(vars.DISCOGS_TOKEN)
+  if (discogs) secrets.DISCOGS_TOKEN = discogs
+  if (vars.ANTHROPIC_API_KEY) secrets.ANTHROPIC_API_KEY = vars.ANTHROPIC_API_KEY.trim()
   return secrets
 }
 

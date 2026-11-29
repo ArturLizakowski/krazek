@@ -16,5 +16,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "test", "../shared/apiTypes.ts", "../shared/barcode.ts", "vitest.config.ts"]
+  "include": ["src", "test", "../shared/apiTypes.ts", "../shared/barcode.ts", "../shared/discogsToken.ts", "vitest.config.ts"]
 }

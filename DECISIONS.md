@@ -61,6 +61,8 @@ Format: data · decyzja · powód.
 - **2026-11-29 · Publikacja na GitHub Pages w tym samym workflow co testy** (zadanie `pages` z `needs: check`) — nie da się opublikować wersji z czerwonymi testami. Adres backendu jako zmienna repozytorium `VITE_API_URL` (nie sekret — i tak trafia do publicznego kodu JS); bez niej publikuje się tryb demo.
 - **2026-11-29 · `404.html` tylko w buildzie dla GitHub Pages.** Na Cloudflare Pages obecność `404.html` wyłącza tryb SPA, więc kopia powstaje w kroku workflow, nie w zwykłym buildzie.
 
+- **2026-11-29 · Odporność na wklejenie przykładu `curl` z Discogs.** Strona tokenów Discogs pokazuje `curl … -H "Authorization: Discogs token=YOUR_TOKEN"`; zdarzyło się wklejenie tego zamiast tokenu. Worker, `npm run dev:full` i `npm run deploy` wyciągają sam token z takiego tekstu (`shared/discogsToken.ts`), `YOUR_TOKEN` traktują jak brak tokenu, a pole „Adres API” w Ustawieniach nie przyjmuje adresów `discogs.com` (zapisany wcześniej taki adres jest ignorowany).
+
 ## Testy i środowisko
 
 - **2026-11-28 · WebKit w Playwright niedostępny w środowisku budowania.** Pobranie przeglądarki WebKit blokuje allowlista sieci (`playwright.download.prss.microsoft.com`, `cdn.playwright.dev`). Projekt `webkit` jest skonfigurowany i uruchomisz go lokalnie po `npx playwright install webkit`. Zastępczo testy biegną też w projekcie `mobile-chromium` (viewport telefonu, dotyk). Ostateczna weryfikacja Safari: test na fizycznym iPhonie.

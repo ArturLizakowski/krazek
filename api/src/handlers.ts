@@ -11,6 +11,7 @@ import {
   type SearchResponse,
 } from '../../shared/apiTypes'
 import { barcodeVariants, digitsOnly, sameBarcode, spacedBarcode } from '../../shared/barcode'
+import { cleanDiscogsToken } from '../../shared/discogsToken'
 import type { JsonCache } from './cache'
 import { identifyCover } from './claude'
 import { DiscogsClient, type DiscogsSearchQuery } from './discogs'
@@ -36,9 +37,10 @@ export interface Deps {
 }
 
 function discogs(env: Env, deps: Deps): DiscogsClient {
-  if (!env.DISCOGS_TOKEN) throw new HttpError(503, 'not_configured', 'DISCOGS_TOKEN is not configured')
+  const token = cleanDiscogsToken(env.DISCOGS_TOKEN)
+  if (!token) throw new HttpError(503, 'not_configured', 'DISCOGS_TOKEN is not configured')
   return new DiscogsClient({
-    token: env.DISCOGS_TOKEN,
+    token,
     userAgent: env.DISCOGS_USER_AGENT || DEFAULT_USER_AGENT,
     fetchImpl: deps.fetch,
   })
@@ -192,7 +194,7 @@ export async function matchCandidates(
 
 export async function handleIdentify(request: Request, env: Env, deps: Deps): Promise<Response> {
   if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, 'not_configured', 'ANTHROPIC_API_KEY is not configured')
-  if (!env.DISCOGS_TOKEN) throw new HttpError(503, 'not_configured', 'DISCOGS_TOKEN is not configured')
+  if (!cleanDiscogsToken(env.DISCOGS_TOKEN)) throw new HttpError(503, 'not_configured', 'DISCOGS_TOKEN is not configured')
 
   const declaredLength = Number(request.headers.get('Content-Length') ?? 0)
   if (declaredLength > MAX_IMAGE_BYTES + 64 * 1024) {

@@ -29,8 +29,35 @@ function readDevVars(path) {
   return vars
 }
 
+/** Same rules as shared/discogsToken.ts: bare token from a pasted header/curl example, '' if none. */
+function cleanDiscogsToken(raw) {
+  if (!raw) return ''
+  const fromHeader = raw.match(/token\s*=\s*([A-Za-z0-9_-]+)/i)
+  const token = (fromHeader ? fromHeader[1] : raw).trim().replace(/^(['"])(.*)\1$/, '$2').trim()
+  if (!token || /^your_?token$/i.test(token) || /\s/.test(token)) return ''
+  return token
+}
+
 const vars = readDevVars(devVarsPath)
-if (!vars || !vars.DISCOGS_TOKEN) {
+const discogsToken = cleanDiscogsToken(vars?.DISCOGS_TOKEN)
+if (vars?.DISCOGS_TOKEN && !discogsToken) {
+  console.error(
+    [
+      '',
+      '  DISCOGS_TOKEN in api/.dev.vars is not a token (it looks like the curl example or YOUR_TOKEN).',
+      '  On https://www.discogs.com/settings/developers copy only the long code shown as',
+      '  "Your token" (letters and digits) and put it after DISCOGS_TOKEN= , e.g.',
+      '',
+      '    DISCOGS_TOKEN=AbCdEfGhIjKlMnOpQrStUvWxYz0123456789',
+      '',
+    ].join('\n'),
+  )
+  process.exit(1)
+}
+if (vars?.DISCOGS_TOKEN && discogsToken !== vars.DISCOGS_TOKEN.trim()) {
+  console.warn('[dev:full] DISCOGS_TOKEN contains more than the token (e.g. the curl example) – using only the token part.')
+}
+if (!vars || !discogsToken) {
   console.error(
     [
       '',

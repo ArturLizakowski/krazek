@@ -324,6 +324,7 @@ export const en: Record<MessageKey, string> = {
   'settings.apiUrl': 'API address',
   'settings.apiUrl.hint': 'Leave empty to use the configured address (or demo mode).',
   'settings.apiUrl.invalid': 'Enter a full address starting with https:// or http://',
+  'settings.apiUrl.discogs': 'That is a Discogs address; this field takes the address of the Krążek server (the Worker, e.g. http://localhost:8787). Put the Discogs token in api/.dev.vars.',
   'settings.mode.mock': 'Demo mode – results are samples, not from Discogs.',
   'settings.mode.live': 'Server: {url}',
   'settings.demo.howTo': 'To search real records on Discogs:',

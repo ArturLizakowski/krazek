@@ -124,6 +124,12 @@
 - `npm run deploy:api` — tylko backend (Worker + sekrety + CORS dla `https://arturlizakowski.github.io`), na końcu instrukcja ustawienia `VITE_API_URL`; `ALLOWED_ORIGINS` zawiera już GitHub Pages.
 - Sprawdzone: imitacja GitHub Pages w Chromium (start, link bezpośredni ze statusem 404 → aplikacja, nawigacja, SW `/krazek/`, offline, manifest, ikony, 0 błędnych odpowiedzi), symulacja `deploy:api` z atrapą wranglera, testy pomocników (Vitest 75).
 
+## Poprawka: błąd połączenia przez adres/przykład z Discogs ✅ (2026-11-29)
+
+- Pole „Adres API” odrzuca adresy Discogs z wyjaśnieniem; zapisany wcześniej adres Discogs jest pomijany (wraca tryb demo albo adres z konfiguracji).
+- Token Discogs: Worker, `dev:full` i `deploy` biorą sam token z wklejonego przykładu `curl`/nagłówka; `YOUR_TOKEN` = brak tokenu (`/health` pokazuje `discogs: false`, `dev:full` wypisuje, co wkleić).
+- Testy: Vitest 81 + Worker 37 ✅, Playwright 94 ✅ (nowy test pola „Adres API”).
+
 ## Do zrobienia
 
 - [ ] GitHub: Settings → Pages → Source: GitHub Actions; wysłanie zmian (`git pull --ff-only ..\krazek-update.bundle main`, `git push`) i zielony przebieg CI z publikacją
