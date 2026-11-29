@@ -143,6 +143,32 @@ Opcjonalny cache odpowiedzi Discogs na `*.workers.dev`: `npx wrangler kv namespa
 
 Chrome → otwórz adres aplikacji → DevTools → Application: **Manifest** bez błędów, **Service workers** = activated.
 
+## 5a. GitHub
+
+Repozytorium: <https://github.com/ArturLizakowski/krazek> (publiczne, bez licencji — wszystkie prawa zastrzeżone). Po każdym `git push` GitHub Actions uruchamia te same kontrole co `npm run check`, w tym testy e2e w WebKit (zakładka **Actions**).
+
+Wysyłanie zmian z komputera (PowerShell w folderze `krazek`):
+
+```powershell
+git add -A
+git commit -m "Opis zmiany"
+git push
+```
+
+Przy pierwszym commicie Git poprosi o podpis — ustaw go raz:
+
+```powershell
+git config --global user.name "Artur Lizakowski"
+git config --global user.email "NUMER+ArturLizakowski@users.noreply.github.com"
+```
+
+(adres `…@users.noreply.github.com` nie ujawnia Twojego prawdziwego e-maila; skopiuj go z GitHub → Settings → Emails, razem z numerem na początku).
+
+Jeśli PowerShell działa z innego konta niż właściciel folderu (np. konto administracyjne), Git zgłosi „dubious ownership” — wtedy jednorazowo:
+`git config --global --add safe.directory "C:/Users/alizakowski/Claude - projects/vinyl/krazek"`.
+
+Nie wrzucaj na GitHuba pliku `api/.dev.vars` ani swojego eksportu kolekcji — `.gitignore` pomija `.dev.vars`, a pliku CSV z kolekcją nie ma w repozytorium.
+
 ## 6. Koszty
 
 - Cloudflare Workers i Pages: plan darmowy wystarcza dla jednej osoby (dzienne limity zapytań są wielokrotnie wyższe niż potrzeby).

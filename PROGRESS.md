@@ -108,7 +108,16 @@
 - `DEPLOY.md` §5: wersja na iPhone'a krok po kroku, ręczne wdrożenie jako plan B, nowe pozycje w rozwiązywaniu problemów.
 - Testy: Vitest 73 (w tym 4 dla pomocników wdrożenia) + Worker 36 ✅, Playwright 92 ✅.
 
+## Publikacja na GitHubie ✅ (2026-11-29)
+
+- Publiczne repozytorium: <https://github.com/ArturLizakowski/krazek> (bez licencji). Przed wysłaniem dane testowe z Twojej kolekcji (ceny, daty, identyfikatory) zastąpione fikcyjnymi w całej historii; sprawdzone na klonie z GitHuba — 0 wystąpień.
+- CI (GitHub Actions): typecheck, lint, Vitest, build, Playwright na Chromium, mobile Chromium i — pierwszy raz — WebKit.
+- Pierwszy przebieg: 134 testy ✅, 2 ❌ w WebKit, 1 niestabilny w Chromium:
+  - oba błędy WebKit wynikają z ograniczenia Playwrighta (w trybie offline WebKit nie przepuszcza nawigacji ani doładowania kodu przez service worker — „internal error”); test skanera offline w WebKit sprawdza teraz stan offline na już otwartym ekranie, test „aplikacja otwiera się bez sieci” w WebKit jest pominięty z opisem — na iPhonie sprawdzisz to trybem samolotowym (DEPLOY.md §5.3);
+  - niestabilny test banera instalacji: przeładowanie strony zdarzało się, zanim zapis do IndexedDB się zakończył — test czeka teraz na zapis (`readSetting`).
+- `actions/upload-artifact@v6` (Node.js 24), plakietka CI w README, DEPLOY.md §5a: praca z GitHubem z Windows.
+
 ## Do zrobienia
 
-- [ ] Uruchomienie u Ciebie na Windows (`npm install`, `npm run dev` / `npm run dev:full`) i testy WebKit (`npx playwright install chromium webkit`, `npm run check`)
+- [ ] Wysłanie poprawek CI (`git pull --ff-only ..\krazek-update.bundle main`, `git push`) i zielony przebieg w GitHub Actions
 - [ ] `npm run deploy` u Ciebie (logowanie do Cloudflare w przeglądarce) i test na fizycznym iPhonie

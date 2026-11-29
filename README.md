@@ -1,5 +1,7 @@
 # Krążek
 
+[![CI](https://github.com/ArturLizakowski/krazek/actions/workflows/ci.yml/badge.svg)](https://github.com/ArturLizakowski/krazek/actions/workflows/ci.yml)
+
 PWA do skanowania i katalogowania płyt winylowych, CD i kaset. Główny cel: iPhone (Safari, aplikacja na ekranie początkowym); działa też na Androidzie i komputerze.
 
 - **Skan kodu kreskowego** (EAN-13/UPC-A) aparatem — zxing-wasm, bo Safari nie ma `BarcodeDetector`.

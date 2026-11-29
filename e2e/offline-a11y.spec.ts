@@ -5,7 +5,11 @@ import { expect, test, waitForServiceWorker } from './fixtures'
 const CSV = fileURLToPath(new URL('./assets/collection-export.csv', import.meta.url))
 
 test.describe('offline', () => {
-  test('the installed app opens without network and shows the collection', async ({ page, context }) => {
+  test('the installed app opens without network and shows the collection', async ({ page, context, browserName }) => {
+    // In Playwright's WebKit a navigation while the context is offline fails with "internal error"
+    // instead of reaching the service worker, so this can only be automated in Chromium.
+    // On a real iPhone: install the app, turn on airplane mode, open it (DEPLOY.md §5.3).
+    test.skip(browserName === 'webkit', 'Playwright WebKit cannot navigate offline through a service worker')
     await page.goto('/settings')
     await page.getByTestId('import-csv-input').setInputFiles(CSV)
     await expect(page.getByText(/Zaimportowano 7/)).toBeVisible()

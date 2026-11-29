@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, readSetting, test } from './fixtures'
 
 const IPHONE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
@@ -70,6 +70,8 @@ test.describe('install instructions on iPhone', () => {
     await page.goto('/collection')
     await page.getByRole('button', { name: 'Ukryj podpowiedź' }).click()
     await expect(page.getByTestId('install-banner')).toBeHidden()
+    // The banner hides at once; the IndexedDB write follows a moment later (flaky in CI without this).
+    await expect.poll(() => readSetting(page, 'installHintDismissed')).toBe(true)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1, name: 'Kolekcja' })).toBeVisible()
     await expect(page.getByTestId('install-banner')).toBeHidden()

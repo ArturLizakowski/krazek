@@ -34,3 +34,30 @@ export async function waitForServiceWorker(page: Page) {
     })
   }
 }
+
+/**
+ * Reads a value from the app's IndexedDB `settings` table, e.g. to wait until a setting
+ * has really been written before reloading the page.
+ */
+export async function readSetting(page: Page, key: string): Promise<unknown> {
+  return page.evaluate(
+    (k) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('krazek')
+        open.addEventListener('error', () => reject(open.error))
+        open.addEventListener('success', () => {
+          const db = open.result
+          const request = db.transaction('settings').objectStore('settings').get(k)
+          request.addEventListener('success', () => {
+            resolve((request.result as { value?: unknown } | undefined)?.value)
+            db.close()
+          })
+          request.addEventListener('error', () => {
+            reject(request.error)
+            db.close()
+          })
+        })
+      }),
+    key,
+  )
+}

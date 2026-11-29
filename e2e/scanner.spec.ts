@@ -65,7 +65,19 @@ test.describe('barcode scanner', () => {
     await expect(page.getByTestId('demo-steps')).toContainText('npm run dev:full')
   })
 
-  test('shows the offline state when there is no network', async ({ page, context }) => {
+  test('shows the offline state when there is no network', async ({ page, context, browserName }) => {
+    if (browserName === 'webkit') {
+      // Playwright's WebKit does not let the service worker serve code while the context is
+      // offline, so the lazily loaded results screen cannot open. Chromium covers that path;
+      // here we check the offline state of a screen that is already loaded.
+      await page.goto('/scan/results?barcode=5901234123457')
+      await expect(page.getByText('Nie znaleziono wydania')).toBeVisible()
+      await context.setOffline(true)
+      await expect(page.getByTestId('offline-banner')).toBeVisible()
+      await expect(page.getByText('Brak połączenia', { exact: true })).toBeVisible()
+      await context.setOffline(false)
+      return
+    }
     await page.goto('/scan')
     await waitForServiceWorker(page)
     await context.setOffline(true)
