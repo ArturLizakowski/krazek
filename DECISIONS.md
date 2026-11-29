@@ -2,6 +2,16 @@
 
 Format: data · decyzja · powód.
 
+## Zmiana architektury (2026-11-29) — obowiązuje zamiast wpisów o backendzie niżej
+
+- **Aplikacja tylko frontend, bez własnego serwera (na Twoją prośbę).** Instrukcje projektu przewidywały backend na Cloudflare Workers z kluczami w `wrangler secrets`; na Twoje polecenie wszystko działa w przeglądarce: kolekcja i ustawienia w IndexedDB, zapytania do Discogs (i opcjonalnie Claude) wprost z przeglądarki. Usunięte: `api/` (Worker), `npm run dev:full`, `deploy`, `deploy:api`, `public/_headers`, `.env.example`. Wpisy o backendzie, CORS i limitach na urządzenie niżej są historyczne.
+- **Token Discogs i klucz Anthropic wpisujesz w Ustawieniach; zostają tylko w tej przeglądarce (IndexedDB, tabela `settings`) i nie trafiają do kopii JSON** (kopie zawierają tylko ustawienia z białej listy). Cena tego wyboru: token jest dostępny dla każdego, kto ma dostęp do tej przeglądarki, i dla skryptów z tej samej domeny (`arturlizakowski.github.io` jest wspólna dla stron GitHub Pages wszystkich Twoich repozytoriów). Dla aplikacji jednej osoby to akceptowalne; na wspólnym urządzeniu token trzeba usunąć.
+- **IndexedDB, nie localStorage.** Prosiłeś o „przeglądarkę / local storage” — IndexedDB to też pamięć przeglądarki, ale bez limitu ~5 MB i blokowania strony przy zapisie; 272 wydania z tracklistami i danymi rynkowymi mogłyby przekroczyć limit localStorage.
+- **Token w parametrze `token`, nie w nagłówku `Authorization`.** Discogs obsługuje oba sposoby; bez własnych nagłówków zapytanie jest „proste” w sensie CORS, więc przeglądarka nie wysyła preflightu (zapytania z nagłówkiem `Authorization` wymagałyby, żeby Discogs odpowiadał na `OPTIONS`). Wada: token jest w adresie zapytania (widoczny w narzędziach deweloperskich tej przeglądarki). Ze środowiska budowania nie da się sprawdzić prawdziwego API (brak dostępu do api.discogs.com) — klient jest pokryty testami na realistycznych odpowiedziach, a ostateczny test to Twoje „Sprawdź połączenie”.
+- **Claude z przeglądarki** z nagłówkiem `anthropic-dangerous-direct-browser-access: true` (Anthropic wymaga go przy wywołaniach z przeglądarki, bo klucz jest wtedy po stronie użytkownika). Funkcja opcjonalna; bez klucza ekran okładki wyjaśnia, co zrobić.
+- **Logika z Workera przeniesiona do `src/discogs/`** (normalizacja odpowiedzi, warianty kodu kreskowego, dopasowanie okładek) razem z testami jednostkowymi — zachowanie wyszukiwania się nie zmieniło.
+- **Testy e2e (Playwright) usunięte na Twoją prośbę.** Instrukcje projektu wymagały ich po każdym etapie; zostały typecheck, lint, testy jednostkowe (Vitest) i build — lokalnie (`npm run check`) i w CI. Interfejs nie jest już sprawdzany automatycznie w przeglądarce, więc zmiany ekranów warto przeklikać ręcznie.
+
 ## Produkt
 
 - **2026-11-28 · Nazwa: „Krążek”.** Instrukcje miały placeholder `[NAZWA]`. Krótkie polskie słowo na płytę (winyl i CD), własne, bez skojarzeń z istniejącymi aplikacjami. `short_name` w manifeście też „Krążek” (iOS dobrze wyświetla polskie znaki). Identyfikatory w kodzie: `krazek`.

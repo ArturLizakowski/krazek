@@ -1,6 +1,8 @@
 # Projekt: Krążek – skaner i katalog płyt winylowych, CD i kaset (PWA)
 
 > Kopia instrukcji projektu „Vinyl” (Claude). Nazwa robocza `[NAZWA]` została zastąpiona nazwą **Krążek** (patrz DECISIONS.md).
+>
+> **Zmiany na prośbę właściciela (2026-11-29, szczegóły w DECISIONS.md):** aplikacja jest wyłącznie frontendem — bez backendu w `/api` i bez Cloudflare; token Discogs i opcjonalny klucz Anthropic użytkownik wpisuje w Ustawieniach (zostają w przeglądarce, poza kopiami zapasowymi); hosting na GitHub Pages; testy e2e (Playwright) usunięte — po etapie: typecheck, lint, Vitest, build, commit. Poniższe punkty o backendzie, Cloudflare i Playwright nie obowiązują.
 
 Budujesz tę aplikację samodzielnie, od zera do wersji wdrożonej pod publicznym adresem HTTPS. Główny cel: iPhone (Safari, aplikacja dodana do ekranu początkowego). Ma działać też na Androidzie i komputerze.
 

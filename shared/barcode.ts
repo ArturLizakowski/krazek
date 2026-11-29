@@ -1,5 +1,5 @@
 /**
- * Barcode helpers shared by the frontend and the Worker.
+ * Barcode helpers (scanner, local matching and Discogs lookups).
  * Supports EAN-13, UPC-A (12), EAN-8 and UPC-E (8, only digit normalisation).
  */
 

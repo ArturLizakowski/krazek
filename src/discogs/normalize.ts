@@ -1,6 +1,6 @@
 import type { Label, MediaFormat, ReleaseDetails, ReleaseSummary, Track } from '../../shared/apiTypes'
 import { digitsOnly } from '../../shared/barcode'
-import type { DiscogsArtist, DiscogsRelease, DiscogsSearchResult } from './discogs'
+import type { DiscogsArtist, DiscogsRelease, DiscogsSearchResult } from './types'
 
 const CD_FORMATS = new Set(['CD', 'CDr', 'SACD', 'Hybrid', 'CDV', 'DVD-Audio', 'Blu-spec CD'])
 

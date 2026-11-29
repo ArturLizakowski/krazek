@@ -130,8 +130,16 @@
 - Token Discogs: Worker, `dev:full` i `deploy` biorą sam token z wklejonego przykładu `curl`/nagłówka; `YOUR_TOKEN` = brak tokenu (`/health` pokazuje `discogs: false`, `dev:full` wypisuje, co wkleić).
 - Testy: Vitest 81 + Worker 37 ✅, Playwright 94 ✅ (nowy test pola „Adres API”).
 
+## Tylko frontend: bez serwera, dane i token w przeglądarce ✅ (2026-11-29)
+
+- Usunięty backend (`api/`, Cloudflare Worker) i skrypty wdrożenia; aplikacja łączy się z Discogs bezpośrednio z przeglądarki (`src/discogs/`: klient z tokenem w parametrze `token`, normalizacja, warianty kodu kreskowego, cache w pamięci strony), rozpoznawanie okładek — bezpośrednio z Claude API (opcjonalny klucz Anthropic).
+- Ustawienia → **Połączenie z Discogs**: token (wklejony sam, z nagłówkiem albo cały przykład `curl`), opcjonalny klucz Anthropic, „Sprawdź połączenie” pokazuje nazwę konta Discogs, usuwanie kluczy; zapisane tylko w tej przeglądarce, poza kopiami JSON. Bez tokenu — tryb demo.
+- Ekran okładki bez klucza Anthropic wyjaśnia, co zrobić; komunikaty błędów i polityka prywatności opisują brak serwera.
+- Testy e2e (Playwright) usunięte na Twoją prośbę; CI: typecheck, lint, Vitest, build, publikacja na GitHub Pages.
+- Sprawdzone w przeglądarce (Chromium) na atrapie Discogs: wklejenie całego `curl` → zapisany sam token, test połączenia z nazwą konta, skan kodu → strona wydania, zapytania bez nagłówka `Authorization` z tokenem w parametrze, klucz Anthropic (walidacja `sk-ant-`), usunięcie tokenu → tryb demo, w IndexedDB tylko klucz `discogsToken` (bez starych `apiUrl`/`deviceId`).
+- Testy: Vitest 80 ✅, typecheck, lint i build bez błędów.
+
 ## Do zrobienia
 
-- [ ] GitHub: Settings → Pages → Source: GitHub Actions; wysłanie zmian (`git pull --ff-only ..\krazek-update.bundle main`, `git push`) i zielony przebieg CI z publikacją
-- [ ] `npm run deploy:api` i zmienna `VITE_API_URL` w repozytorium
-- [ ] `npm run deploy` u Ciebie (logowanie do Cloudflare w przeglądarce) i test na fizycznym iPhonie
+- [ ] Wysłanie zmian na GitHuba (`git pull --ff-only ..\krazek-update.bundle main`, `git push`) i zielony CI z publikacją
+- [ ] Na iPhonie: otworzyć https://arturlizakowski.github.io/krazek/, dodać do ekranu początkowego, wkleić token Discogs w Ustawieniach, zaimportować CSV

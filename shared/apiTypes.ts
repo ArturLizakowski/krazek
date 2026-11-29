@@ -1,5 +1,5 @@
 /**
- * API contract shared by the frontend (src/) and the Cloudflare Worker (api/).
+ * Data contract between the UI and the Discogs layer (src/discogs) / demo data (src/api/mock).
  * Keep this file dependency-free: it is compiled by both projects.
  */
 
@@ -109,13 +109,15 @@ export interface IdentifyResponse {
 export interface HealthResponse {
   status: 'ok'
   version: string
-  /** Which upstream credentials the server has (never the values themselves). */
+  /** Which credentials are configured (never the values themselves). */
   services: {
-    /** DISCOGS_TOKEN is set: search, release details and prices work. */
+    /** Discogs token set: search, release details and prices work. */
     discogs: boolean
-    /** ANTHROPIC_API_KEY is set: cover recognition (/identify) works. */
+    /** Anthropic key set: cover recognition works. */
     vision: boolean
   }
+  /** Discogs username the token belongs to (live mode). */
+  account?: string
 }
 
 export type ApiErrorCode =

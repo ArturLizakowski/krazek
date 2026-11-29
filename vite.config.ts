@@ -51,7 +51,6 @@ export default defineConfig({
         // The zxing WASM binary is ~1 MB; precache it so the scanner works offline.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [new RegExp(`^${base}api/`)],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {

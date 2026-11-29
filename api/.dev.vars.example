@@ -1,8 +1,0 @@
-# Copy to .dev.vars for `npm run dev:full` / `npm run deploy`. Never commit .dev.vars.
-#
-# Discogs personal access token: https://www.discogs.com/settings/developers → "Generate new token".
-# Paste ONLY the token itself (the long string of letters and digits shown as "Your token"),
-# not the curl example from that page and not "Authorization: Discogs token=".
-DISCOGS_TOKEN=
-# Optional – cover recognition. Anthropic API key: https://console.anthropic.com/ → API Keys
-ANTHROPIC_API_KEY=

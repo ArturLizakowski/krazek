@@ -13,6 +13,8 @@ import { useApi } from '../state/api'
 import { useT } from '../state/i18n'
 import { useLibraryStatus } from '../state/library'
 import { useOnline } from '../state/online'
+import { useSettings } from '../state/settings'
+import { CONNECT_LINK } from '../components/DemoNotice'
 
 type Phase =
   | { name: 'idle' }
@@ -31,6 +33,9 @@ function searchLink(format: CoverFormat, artist?: string | null, title?: string 
 export function CoverPage() {
   const { t } = useT()
   const api = useApi()
+  const { settings } = useSettings()
+  // Live mode without an Anthropic key: photos cannot be identified, say so up front.
+  const needsKey = api.mode === 'live' && !settings.anthropicKey.trim()
   const online = useOnline()
   const status = useLibraryStatus()
   const [format, setFormat] = useState<CoverFormat>('vinyl')
@@ -79,11 +84,20 @@ export function CoverPage() {
 
         <p className="text-sm text-muted">{t('cover.hint')}</p>
 
+        {needsKey && (
+          <p role="note" className="card p-3 text-sm" data-testid="cover-needs-key">
+            {t('cover.needsKey')}{' '}
+            <Link to={CONNECT_LINK} className="font-semibold text-accent underline underline-offset-2">
+              {t('cover.needsKey.action')}
+            </Link>
+          </p>
+        )}
+
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             className="btn-primary"
-            disabled={busy || !online}
+            disabled={busy || !online || needsKey}
             onClick={() => cameraInput.current?.click()}
           >
             <CameraIcon size={20} /> {t('cover.takePhoto')}
@@ -91,7 +105,7 @@ export function CoverPage() {
           <button
             type="button"
             className="btn-secondary"
-            disabled={busy || !online}
+            disabled={busy || !online || needsKey}
             onClick={() => galleryInput.current?.click()}
           >
             <ImageIcon size={20} /> {t('cover.pickPhoto')}

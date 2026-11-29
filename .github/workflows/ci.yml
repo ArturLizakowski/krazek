@@ -1,5 +1,5 @@
-# Runs the same checks as `npm run check` on every push and pull request,
-# including the WebKit (Safari engine) end-to-end tests.
+# Runs the same checks as `npm run check` (typecheck, lint, unit tests, build) on every push and pull request,
+# then publishes the app to GitHub Pages from main.
 name: CI
 
 on:
@@ -29,36 +29,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers (Chromium + WebKit)
-        run: npx playwright install --with-deps chromium webkit
-
       - name: Typecheck
         run: npm run typecheck
 
       - name: Lint
         run: npm run lint
 
-      - name: Unit tests (app + Worker)
+      - name: Unit tests
         run: npm test
 
       - name: Production build
         run: npm run build
 
-      - name: End-to-end tests (Chromium, mobile Chromium, WebKit)
-        run: npm run e2e
-
-      - name: Upload Playwright traces
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: playwright-results
-          path: test-results/
-          retention-days: 7
-
   # Publishes the app to GitHub Pages (https://<owner>.github.io/<repo>/) after the checks pass.
   # One-time setup: repository Settings → Pages → Source: "GitHub Actions".
-  # Backend address: repository variable VITE_API_URL (Settings → Secrets and variables → Actions → Variables);
-  # without it the published app runs in demo mode.
+  # The app has no server: each user enters their own Discogs token in the app's Settings.
   pages:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -89,7 +74,6 @@ jobs:
         run: npm run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       # GitHub Pages has no SPA fallback: serve the app shell for deep links such as /krazek/collection.
       - name: SPA fallback (404.html)

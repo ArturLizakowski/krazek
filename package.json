@@ -5,20 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:full": "node scripts/dev-full.mjs",
     "build": "tsc -b && vite build",
-    "lint": "oxlint --deny-warnings src shared e2e api/src api/test",
+    "lint": "oxlint --deny-warnings src shared",
     "preview": "vite preview",
-    "typecheck": "tsc -b && npm run typecheck -w api",
-    "test": "vitest run && npm test -w api",
-    "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run e2e",
-    "deploy": "node scripts/deploy.mjs",
-    "deploy:api": "node scripts/deploy.mjs --api-only",
-    "icons": "sh scripts/generate-icons.sh",
-    "api:dev": "npm run dev -w api",
-    "api:deploy": "npm run deploy -w api",
-    "pages:deploy": "npm run build && wrangler pages deploy dist --project-name krazek"
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "icons": "sh scripts/generate-icons.sh"
   },
   "dependencies": {
     "barcode-detector": "^3.2.5",
@@ -30,8 +23,6 @@
     "zxing-wasm": "3.1.8"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -50,9 +41,6 @@
     "vitest": "^5.1.2",
     "workbox-window": "^7.4.1"
   },
-  "workspaces": [
-    "api"
-  ],
   "engines": {
     "node": ">=20.19"
   }

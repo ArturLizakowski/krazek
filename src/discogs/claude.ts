@@ -1,8 +1,11 @@
 import type { CoverFormat, Identification } from '../../shared/apiTypes'
-import { HttpError } from './http'
+import { ApiError } from '../api/client'
+import { fetchWithTimeout } from './http'
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages'
 const ANTHROPIC_VERSION = '2023-06-01'
+/** Cheapest current Claude model with image input; enough to read a cover. */
+export const DEFAULT_CLAUDE_MODEL = 'claude-haiku-4-5'
 
 const FORMAT_DESCRIPTION: Record<CoverFormat, string> = {
   vinyl: 'a vinyl record (LP/EP/single) sleeve',
@@ -41,12 +44,13 @@ const TOOL = {
 
 export interface IdentifyCoverInput {
   apiKey: string
-  model: string
+  model?: string
   imageBase64: string
   mediaType: string
   format: CoverFormat
   fetchImpl?: typeof fetch
   timeoutMs?: number
+  signal?: AbortSignal
 }
 
 interface MessagesResponse {
@@ -69,11 +73,14 @@ export function parseIdentification(input: Record<string, unknown> | undefined):
   }
 }
 
-/** Asks Claude (vision) to read artist and title from a cover photo. */
+/**
+ * Asks Claude (vision) to read artist and title from a cover photo, directly from the browser
+ * with the user's own API key (Anthropic allows this with the direct-browser-access header).
+ */
 export async function identifyCover(options: IdentifyCoverInput): Promise<Identification> {
   const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args))
   const body = {
-    model: options.model,
+    model: options.model ?? DEFAULT_CLAUDE_MODEL,
     max_tokens: 1024,
     tools: [TOOL],
     tool_choice: { type: 'tool', name: TOOL.name },
@@ -97,29 +104,27 @@ export async function identifyCover(options: IdentifyCoverInput): Promise<Identi
     ],
   }
 
-  let response: Response
-  try {
-    response = await fetchImpl(ANTHROPIC_URL, {
+  const response = await fetchWithTimeout(
+    fetchImpl,
+    ANTHROPIC_URL,
+    {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'x-api-key': options.apiKey,
         'anthropic-version': ANTHROPIC_VERSION,
+        'anthropic-dangerous-direct-browser-access': 'true',
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(options.timeoutMs ?? 45_000),
-    })
-  } catch (error) {
-    if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
-      throw new HttpError(504, 'upstream_timeout', 'The vision model did not respond in time')
-    }
-    throw new HttpError(502, 'upstream_error', 'Could not reach the vision model')
-  }
+    },
+    options.timeoutMs ?? 45_000,
+    options.signal,
+  )
 
-  if (response.status === 429) throw new HttpError(429, 'rate_limited', 'Vision model is busy', 30)
+  if (response.status === 401) throw new ApiError('unauthorized', 'Anthropic rejected the API key', { status: 401 })
+  if (response.status === 429) throw new ApiError('rate_limited', 'Vision model is busy', { status: 429, retryAfter: 30 })
   if (!response.ok) {
-    console.error(`Anthropic API failed with HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`)
-    throw new HttpError(502, 'upstream_error', `Vision model returned HTTP ${response.status}`)
+    throw new ApiError('upstream_error', `Vision model returned HTTP ${response.status}`, { status: response.status })
   }
 
   const data = (await response.json()) as MessagesResponse

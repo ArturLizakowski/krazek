@@ -7,8 +7,8 @@ import {
   mapFormat,
   splitSearchTitle,
   summaryFromSearch,
-} from '../src/normalize'
-import { rawRelease, searchHit } from './helpers'
+} from './normalize'
+import { rawRelease, searchHit } from './testFixtures'
 
 describe('normalize', () => {
   it('maps Discogs formats', () => {

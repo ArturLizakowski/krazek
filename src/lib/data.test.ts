@@ -143,9 +143,11 @@ describe('JSON backup', () => {
     await addToCollection(release, { mediaCondition: 'NM', notes: 'x' }, 'search')
     await addToWishlist({ ...release, discogsId: 1, title: 'Wish' })
     await db.settings.put({ key: 'theme', value: 'dark' })
-    await db.settings.put({ key: 'deviceId', value: 'secret-device' })
+    await db.settings.put({ key: 'discogsToken', value: 'secret-token' })
+    await db.settings.put({ key: 'anthropicKey', value: 'secret-key' })
     const backup = await createBackup()
-    expect(backup.settings).toEqual({ theme: 'dark' }) // device id is not exported
+    expect(backup.settings).toEqual({ theme: 'dark' }) // keys never leave the browser
+    expect(JSON.stringify(backup)).not.toContain('secret-')
 
     const text = JSON.stringify(backup)
     await db.delete()

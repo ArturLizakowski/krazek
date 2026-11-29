@@ -30,8 +30,6 @@
   "ignorePatterns": [
     "dist",
     "dev-dist",
-    "node_modules",
-    "api/.wrangler",
-    "e2e/.fixtures"
+    "node_modules"
   ]
 }
