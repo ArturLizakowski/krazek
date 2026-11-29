@@ -42,7 +42,9 @@ export const routes: RouteObject[] = [
   },
 ]
 
-const router = createBrowserRouter(routes)
+// On GitHub Pages the app lives under /krazek/ (Vite `base`), elsewhere at the root.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
+const router = createBrowserRouter(routes, { basename })
 
 export default function App() {
   return <RouterProvider router={router} />

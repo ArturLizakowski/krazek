@@ -143,6 +143,23 @@ Opcjonalny cache odpowiedzi Discogs na `*.workers.dev`: `npx wrangler kv namespa
 
 Chrome → otwórz adres aplikacji → DevTools → Application: **Manifest** bez błędów, **Service workers** = activated.
 
+## 5b. GitHub Pages — aplikacja pod https://arturlizakowski.github.io/krazek/
+
+GitHub Pages hostuje tylko pliki statyczne (frontend). Backend z tokenem Discogs nadal działa na Cloudflare Workers (darmowo) — tokenu nie wolno umieszczać w aplikacji, bo każdy mógłby go odczytać.
+
+**Jednorazowo:**
+
+1. GitHub → repozytorium `krazek` → **Settings → Pages** → *Build and deployment* → **Source: GitHub Actions**.
+2. Wyślij zmiany (`git push`). Po zielonych testach workflow **CI** sam opublikuje aplikację (zadanie `pages`). Od tej chwili działa pod <https://arturlizakowski.github.io/krazek/> — na razie w trybie demo.
+3. Backend: w PowerShellu w folderze `krazek` uruchom `npm run deploy:api` (logowanie do Cloudflare w przeglądarce, Worker, sekrety z `api/.dev.vars`, CORS dla `https://arturlizakowski.github.io`). Na końcu skrypt wypisze adres Workera.
+4. GitHub → **Settings → Secrets and variables → Actions → Variables → New repository variable**: nazwa `VITE_API_URL`, wartość = adres Workera (np. `https://krazek-api.<subdomena>.workers.dev`).
+5. **Actions** → ostatni przebieg **CI** → **Re-run all jobs** (albo kolejny `git push`). Po kilku minutach aplikacja łączy się z Discogs.
+6. iPhone: otwórz <https://arturlizakowski.github.io/krazek/> w Safari → **Udostępnij** → **Do ekranu początkowego** (dalej jak w §5.3).
+
+Szczegóły techniczne: build z `VITE_BASE=/krazek/` (ścieżki, manifest, zakres service workera i routing pod `/krazek/`), `404.html` = kopia `index.html`, bo GitHub Pages nie ma przekierowań dla aplikacji jednostronicowych. Każda zmiana w `main` po zielonych testach publikuje się sama.
+
+Uwaga: dane kolekcji są przypisane do adresu — kolekcja z `krazek.pages.dev` (Cloudflare) i z `arturlizakowski.github.io` to dwie osobne bazy. Przenosisz je kopią JSON albo ponownym importem CSV.
+
 ## 5a. GitHub
 
 Repozytorium: <https://github.com/ArturLizakowski/krazek> (publiczne, bez licencji — wszystkie prawa zastrzeżone). Po każdym `git push` GitHub Actions uruchamia te same kontrole co `npm run check`, w tym testy e2e w WebKit (zakładka **Actions**).

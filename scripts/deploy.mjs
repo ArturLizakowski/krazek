@@ -11,6 +11,10 @@
  * 4. Allows the Pages domain in the Worker's CORS list and redeploys the Worker.
  * 5. Checks that the API, the manifest and the service worker answer.
  *
+ *   npm run deploy:api      (= --api-only) backend only, for a frontend hosted on GitHub Pages:
+ *                           logs in, deploys the Worker with its secrets, makes sure the GitHub Pages
+ *                           origin is in ALLOWED_ORIGINS and prints the value for the VITE_API_URL variable.
+ *
  * Safe to run again: every step is idempotent.
  * Env overrides: KRAZEK_PAGES_PROJECT (default "krazek"), KRAZEK_WRANGLER (default "npx wrangler"),
  * CLOUDFLARE_ACCOUNT_ID (skip the account question when you have several), KRAZEK_VERIFY_ATTEMPTS (default 12).
@@ -22,6 +26,8 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import {
+  githubPagesFromRemote,
+  withOrigins,
   findPagesDeploymentUrl,
   findWorkerUrl,
   pagesProductionHost,
@@ -37,6 +43,7 @@ const tomlPath = join(apiDir, 'wrangler.toml')
 const devVarsPath = join(apiDir, '.dev.vars')
 const WRANGLER = process.env.KRAZEK_WRANGLER ?? 'npx wrangler'
 const PROJECT = process.env.KRAZEK_PAGES_PROJECT ?? 'krazek'
+const API_ONLY = process.argv.includes('--api-only')
 const env = { ...process.env }
 const scratch = mkdtempSync(join(tmpdir(), 'krazek-deploy-'))
 
@@ -45,7 +52,8 @@ const green = (s) => `\x1b[32m${s}\x1b[0m`
 const yellow = (s) => `\x1b[33m${s}\x1b[0m`
 const red = (s) => `\x1b[31m${s}\x1b[0m`
 let stepNo = 0
-const step = (title) => console.log(`\n${bold(`[${++stepNo}/7] ${title}`)}`)
+const TOTAL_STEPS = API_ONLY ? 5 : 7
+const step = (title) => console.log(`\n${bold(`[${++stepNo}/${TOTAL_STEPS}] ${title}`)}`)
 
 class DeployError extends Error {}
 
@@ -125,7 +133,7 @@ async function waitFor(label, check, { attempts = VERIFY_ATTEMPTS, delayMs = 500
 }
 
 async function main() {
-  console.log(bold('Krążek — wdrożenie na Cloudflare (Worker + Pages)'))
+  console.log(bold(API_ONLY ? 'Krążek — wdrożenie backendu (Cloudflare Worker)' : 'Krążek — wdrożenie na Cloudflare (Worker + Pages)'))
 
   // 1. Login
   step('Logowanie do Cloudflare')
@@ -187,6 +195,8 @@ async function main() {
     }
     console.log(`  ${green('✓')} klucze zapisane jako sekrety Workera: ${Object.keys(secrets).join(', ')}`)
   }
+
+  if (API_ONLY) return finishApiOnly(workerUrl)
 
   // 4. Frontend build
   step('Budowanie aplikacji')
@@ -266,6 +276,55 @@ async function main() {
       '',
       '  Kolejne wdrożenia: znowu `npm run deploy`.',
       updated !== toml ? '  Zmieniono api/wrangler.toml (ALLOWED_ORIGINS) — zostaw tę zmianę.' : '',
+    ].join('\n'),
+  )
+}
+
+/** --api-only: CORS for GitHub Pages, health check and the value for the VITE_API_URL variable. */
+async function finishApiOnly(workerUrl) {
+  step('Zezwolenie GitHub Pages w backendzie (CORS)')
+  const remote = await run('git remote get-url origin', { capture: true, echo: false })
+  const pages = remote.code === 0 ? githubPagesFromRemote(remote.output) : null
+  const toml = readFileSync(tomlPath, 'utf8')
+  if (!pages) {
+    console.log(`  ${yellow('!')} nie rozpoznano repozytorium GitHub (git remote) — sprawdź ALLOWED_ORIGINS w api/wrangler.toml ręcznie`)
+  } else {
+    const updated = withOrigins(toml, [pages.origin])
+    if (updated !== toml) {
+      writeFileSync(tomlPath, updated)
+      console.log(`  dodano ${pages.origin} do ALLOWED_ORIGINS w api/wrangler.toml — ponowne wdrożenie Workera`)
+      const redeploy = await run(`${WRANGLER} deploy`, { cwd: apiDir })
+      if (redeploy.code !== 0) throw new DeployError('Ponowne wdrożenie Workera nie powiodło się.')
+    } else {
+      console.log(`  ${green('✓')} ${pages.origin} jest już na liście`)
+    }
+  }
+
+  step('Sprawdzanie')
+  const origin = pages?.origin ?? 'http://localhost:5173'
+  const ok = await waitFor('API /health', async () => {
+    const res = await fetch(`${workerUrl}/health`, { headers: { Origin: origin } })
+    if (res.status === 403) throw new Error(`CORS odrzuca ${origin}`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const body = await res.json()
+    if (!body.services?.discogs) return yellow('działa, ale bez tokenu Discogs')
+    return `wersja ${body.version}, Discogs ✓, okładki ${body.services.vision ? '✓' : '—'}`
+  })
+
+  const repoSettings = pages ? `https://github.com/${pages.owner}/${pages.repo}/settings/variables/actions` : 'GitHub → Settings → Secrets and variables → Actions → Variables'
+  console.log(`\n${bold(ok ? green('Backend gotowy!') : yellow('Backend wdrożony, ale test /health nie przeszedł — szczegóły powyżej.'))}`)
+  console.log(
+    [
+      '',
+      `  Backend: ${bold(workerUrl)}`,
+      '',
+      '  Teraz połącz z nim aplikację na GitHub Pages:',
+      `  1. Otwórz ${repoSettings}`,
+      `  2. New repository variable → Name: VITE_API_URL, Value: ${workerUrl} → Add variable.`,
+      `  3. Actions → ostatni przebieg „CI” → Re-run all jobs (albo wyślij dowolną zmianę: git push).`,
+      pages ? `  4. Po kilku minutach aplikacja z backendem będzie pod ${bold(pages.url)}` : '',
+      '',
+      readFileSync(tomlPath, 'utf8') !== toml ? '  Zmieniono api/wrangler.toml (ALLOWED_ORIGINS) — zatwierdź tę zmianę w Git.' : '',
     ].join('\n'),
   )
 }

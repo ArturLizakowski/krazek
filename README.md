@@ -28,7 +28,7 @@ cp api/.dev.vars.example api/.dev.vars   # Windows: copy api\.dev.vars.example a
 npm run dev:full     # Worker :8787 + aplikacja :5173
 ```
 
-Wersja na iPhone'a (wdrożenie na Cloudflare): `npm run deploy`, potem w Safari „Do ekranu początkowego”.
+Wersja na iPhone'a: **GitHub Pages** — <https://arturlizakowski.github.io/krazek/> (publikuje się sama po `git push`, backend: `npm run deploy:api`) albo całość na Cloudflare: `npm run deploy`. Potem w Safari „Do ekranu początkowego”.
 
 Szczegóły, Windows i iPhone — [DEPLOY.md](DEPLOY.md).
 
@@ -46,6 +46,7 @@ Szczegóły, Windows i iPhone — [DEPLOY.md](DEPLOY.md).
 | `npm run e2e` | Playwright (build + podgląd + testy) |
 | `npm run check` | wszystko powyżej po kolei |
 | `npm run deploy` | **pełne wdrożenie na Cloudflare jednym poleceniem** (logowanie, Worker, sekrety, Pages, CORS, sprawdzenie) |
+| `npm run deploy:api` | tylko backend (Worker) — dla aplikacji na GitHub Pages; wypisuje wartość zmiennej `VITE_API_URL` |
 | `npm run pages:deploy` | build i wdrożenie frontendu na Cloudflare Pages |
 | `npm run api:deploy` | wdrożenie Workera |
 

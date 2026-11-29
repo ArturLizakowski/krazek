@@ -54,3 +54,53 @@ jobs:
           name: playwright-results
           path: test-results/
           retention-days: 7
+
+  # Publishes the app to GitHub Pages (https://<owner>.github.io/<repo>/) after the checks pass.
+  # One-time setup: repository Settings → Pages → Source: "GitHub Actions".
+  # Backend address: repository variable VITE_API_URL (Settings → Secrets and variables → Actions → Variables);
+  # without it the published app runs in demo mode.
+  pages:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for GitHub Pages
+        run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+
+      # GitHub Pages has no SPA fallback: serve the app shell for deep links such as /krazek/collection.
+      - name: SPA fallback (404.html)
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

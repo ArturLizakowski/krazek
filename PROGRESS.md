@@ -117,7 +117,15 @@
   - niestabilny test banera instalacji: przeładowanie strony zdarzało się, zanim zapis do IndexedDB się zakończył — test czeka teraz na zapis (`readSetting`).
 - `actions/upload-artifact@v6` (Node.js 24), plakietka CI w README, DEPLOY.md §5a: praca z GitHubem z Windows.
 
+## GitHub Pages ✅ przygotowane (2026-11-29)
+
+- Konfigurowalna ścieżka bazowa (`VITE_BASE`), build dla `/krazek/` z poprawnym manifestem, zakresem service workera i routingiem; `404.html` dla bezpośrednich linków.
+- Workflow CI: po zielonych testach zadanie `pages` buduje i publikuje aplikację na <https://arturlizakowski.github.io/krazek/>; adres backendu ze zmiennej repozytorium `VITE_API_URL`.
+- `npm run deploy:api` — tylko backend (Worker + sekrety + CORS dla `https://arturlizakowski.github.io`), na końcu instrukcja ustawienia `VITE_API_URL`; `ALLOWED_ORIGINS` zawiera już GitHub Pages.
+- Sprawdzone: imitacja GitHub Pages w Chromium (start, link bezpośredni ze statusem 404 → aplikacja, nawigacja, SW `/krazek/`, offline, manifest, ikony, 0 błędnych odpowiedzi), symulacja `deploy:api` z atrapą wranglera, testy pomocników (Vitest 75).
+
 ## Do zrobienia
 
-- [ ] Wysłanie poprawek CI (`git pull --ff-only ..\krazek-update.bundle main`, `git push`) i zielony przebieg w GitHub Actions
+- [ ] GitHub: Settings → Pages → Source: GitHub Actions; wysłanie zmian (`git pull --ff-only ..\krazek-update.bundle main`, `git push`) i zielony przebieg CI z publikacją
+- [ ] `npm run deploy:api` i zmienna `VITE_API_URL` w repozytorium
 - [ ] `npm run deploy` u Ciebie (logowanie do Cloudflare w przeglądarce) i test na fizycznym iPhonie

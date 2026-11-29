@@ -15,7 +15,7 @@ enabled = true
 [vars]
 # Comma-separated list of frontend origins allowed to call the API (CORS).
 # "https://*.krazek.pages.dev" style wildcards match preview deployments.
-ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173"
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173,https://arturlizakowski.github.io"
 # Vision model used by /identify (any current Claude model with image input).
 CLAUDE_MODEL = "claude-haiku-4-5"
 # Discogs requires a descriptive User-Agent.

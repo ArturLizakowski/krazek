@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  githubPagesFromRemote,
+  withOrigins,
   findPagesDeploymentUrl,
   findWorkerUrl,
   pagesProductionHost,
@@ -46,5 +48,28 @@ describe('deploy helpers', () => {
     )
     expect(withAllowedOrigins(once, 'krazek.pages.dev')).toBe(once)
     expect(() => withAllowedOrigins('name = "x"', 'krazek.pages.dev')).toThrow()
+  })
+
+  it('derives the GitHub Pages address from the git remote', () => {
+    expect(githubPagesFromRemote('https://github.com/ArturLizakowski/krazek.git')).toEqual({
+      origin: 'https://arturlizakowski.github.io',
+      url: 'https://arturlizakowski.github.io/krazek/',
+      owner: 'ArturLizakowski',
+      repo: 'krazek',
+    })
+    expect(githubPagesFromRemote('git@github.com:ArturLizakowski/krazek.git')?.url).toBe(
+      'https://arturlizakowski.github.io/krazek/',
+    )
+    expect(githubPagesFromRemote('https://github.com/ArturLizakowski/arturlizakowski.github.io')?.url).toBe(
+      'https://arturlizakowski.github.io/',
+    )
+    expect(githubPagesFromRemote('https://gitlab.com/a/b.git')).toBeNull()
+  })
+
+  it('adds an exact origin once', () => {
+    const toml = 'ALLOWED_ORIGINS = "http://localhost:5173"\n'
+    const once = withOrigins(toml, ['https://arturlizakowski.github.io'])
+    expect(once).toBe('ALLOWED_ORIGINS = "http://localhost:5173,https://arturlizakowski.github.io"\n')
+    expect(withOrigins(once, ['https://arturlizakowski.github.io'])).toBe(once)
   })
 })

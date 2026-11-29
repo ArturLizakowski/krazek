@@ -68,11 +68,10 @@ export function pagesProductionHost(deploymentUrl) {
 }
 
 /**
- * Adds the Pages origins (production + preview deployments) to ALLOWED_ORIGINS in wrangler.toml.
- * Keeps existing entries and does not duplicate. Returns the new file text.
+ * Adds origins to ALLOWED_ORIGINS in wrangler.toml, keeping existing entries and not duplicating.
+ * Returns the new file text.
  */
-export function withAllowedOrigins(tomlText, pagesHost) {
-  const wanted = [`https://${pagesHost}`, `https://*.${pagesHost}`]
+export function withOrigins(tomlText, origins) {
   const re = /^(ALLOWED_ORIGINS\s*=\s*")([^"]*)(")/m
   const match = tomlText.match(re)
   if (!match) throw new Error('ALLOWED_ORIGINS not found in wrangler.toml')
@@ -80,6 +79,25 @@ export function withAllowedOrigins(tomlText, pagesHost) {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
-  const merged = [...current, ...wanted.filter((o) => !current.includes(o))]
+  const merged = [...current, ...origins.filter((o) => !current.includes(o))]
   return tomlText.replace(re, `$1${merged.join(',')}$3`)
+}
+
+/** Adds a Cloudflare Pages project (production + preview deployments) to ALLOWED_ORIGINS. */
+export function withAllowedOrigins(tomlText, pagesHost) {
+  return withOrigins(tomlText, [`https://${pagesHost}`, `https://*.${pagesHost}`])
+}
+
+/**
+ * GitHub Pages address of a repository from its git remote URL
+ * (https://github.com/Owner/repo.git or git@github.com:Owner/repo.git), or null for other hosts.
+ */
+export function githubPagesFromRemote(remoteUrl) {
+  const match = remoteUrl.trim().match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?\/?$/i)
+  if (!match) return null
+  const owner = match[1].toLowerCase()
+  const repo = match[2]
+  const origin = `https://${owner}.github.io`
+  const url = repo.toLowerCase() === `${owner}.github.io` ? `${origin}/` : `${origin}/${repo}/`
+  return { origin, url, owner: match[1], repo }
 }
